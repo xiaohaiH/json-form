@@ -41,7 +41,7 @@ function reexport(content, Ui) {
         if (whiteList.includes($2) || hasComponent(Ui, $2)) return newContent.imp.push(all);
         newContent.exp.push([
             `export const ${camelize2(`h-${$2}`)} = { render: () => null };`,
-            `export interface ${camelize2(`${$2}-props`)}<A, B, C, D> {}`,
+            `export interface ${camelize2(`${$2}-props`)}<A, B> {}`,
         ].join('\n'));
     });
 
