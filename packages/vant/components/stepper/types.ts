@@ -1,6 +1,7 @@
 import type { emits2obj, PlainProps } from '@xiaohaih/json-form-core';
 import { emits2props, plainProps } from '@xiaohaih/json-form-core';
-import { Field as VanField, Stepper as VanStepper } from 'vant';
+import type { Stepper as VanStepper } from 'vant';
+import { Field as VanField } from 'vant';
 import type { ExtractPublicPropTypes, PropType } from 'vue';
 import type { ComponentProps } from 'vue-component-type-helpers';
 import type { CommonProps, CommonSlots, CommonSlotsProps, ComponentType } from '../share';

@@ -1,7 +1,7 @@
 import type { emits2obj, PlainProps } from '@xiaohaih/json-form-core';
 import { emits2props, plainProps } from '@xiaohaih/json-form-core';
-import type { Checkbox as VanCheckbox } from 'vant';
-import { CheckboxGroup as VanCheckboxGroup, Field as VanField } from 'vant';
+import type { Checkbox as VanCheckbox, CheckboxGroup as VanCheckboxGroup } from 'vant';
+import { Field as VanField } from 'vant';
 import type { ExtractPublicPropTypes, PropType } from 'vue';
 import { camelize } from 'vue';
 import type { ComponentEmit, ComponentExposed, ComponentProps } from 'vue-component-type-helpers';

@@ -1,7 +1,7 @@
 import type { emits2obj, PlainProps } from '@xiaohaih/json-form-core';
 import { emits2props, plainProps } from '@xiaohaih/json-form-core';
-import type { DatePicker as VanDatePicker, Popup as VanPopup, TimePicker as VanTimePicker } from 'vant';
-import { Field as VanField, PickerGroup as VanPickerGroup } from 'vant';
+import type { DatePicker as VanDatePicker, PickerGroup as VanPickerGroup, Popup as VanPopup, TimePicker as VanTimePicker } from 'vant';
+import { Field as VanField } from 'vant';
 import type { ExtractPublicPropTypes, PropType } from 'vue';
 import type { ComponentEmit, ComponentExposed, ComponentProps } from 'vue-component-type-helpers';
 import type { PickerOption } from '../picker/types';

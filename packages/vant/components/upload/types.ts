@@ -1,7 +1,7 @@
 import type { emits2obj, PlainProps } from '@xiaohaih/json-form-core';
 import { emits2props, plainProps } from '@xiaohaih/json-form-core';
-import type { PopupProps, UploaderFileListItem } from 'vant';
-import { Field as VanField, Uploader as VanUploader } from 'vant';
+import type { PopupProps, UploaderFileListItem, Uploader as VanUploader } from 'vant';
+import { Field as VanField } from 'vant';
 import type { ExtractPublicPropTypes, PropType } from 'vue';
 import type { ComponentProps } from 'vue-component-type-helpers';
 import type { CommonProps, CommonSlots, CommonSlotsProps, ComponentType } from '../share';

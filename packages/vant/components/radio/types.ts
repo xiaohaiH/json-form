@@ -1,13 +1,12 @@
 import type { emits2obj, PlainProps } from '@xiaohaih/json-form-core';
 import { emits2props, plainProps } from '@xiaohaih/json-form-core';
-import type { Radio, RadioProps as VantRadioProps } from 'vant';
-import { Field as VanField, Radio as VanRadio } from 'vant';
+import type { Radio, Radio as VanRadio, RadioProps as VantRadioProps } from 'vant';
+import { Field as VanField } from 'vant';
 import type { ExtractPublicPropTypes, PropType } from 'vue';
 import { camelize } from 'vue';
 import type { ComponentEmit, ComponentExposed, ComponentProps } from 'vue-component-type-helpers';
 import type { CommonProps, CommonSlots, CommonSlotsProps, ComponentType } from '../share';
 import { commonProps } from '../share';
-
 
 /** 组件传参 - 私有 */
 export function radioPropsGeneric<Query extends Record<string, any>, OptionQuery extends Record<string, any>>() {

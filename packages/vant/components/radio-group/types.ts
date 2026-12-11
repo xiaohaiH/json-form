@@ -1,7 +1,7 @@
 import type { emits2obj, PlainProps } from '@xiaohaih/json-form-core';
 import { emits2props, plainProps } from '@xiaohaih/json-form-core';
-import type { Radio as VanRadio } from 'vant';
-import { Field as VanField, RadioGroup as VanRadioGroup } from 'vant';
+import type { Radio as VanRadio, RadioGroup as VanRadioGroup } from 'vant';
+import { Field as VanField } from 'vant';
 import type { ExtractPublicPropTypes, PropType } from 'vue';
 import { camelize } from 'vue';
 import type { ComponentEmit, ComponentExposed, ComponentProps } from 'vue-component-type-helpers';

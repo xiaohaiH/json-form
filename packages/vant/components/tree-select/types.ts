@@ -1,7 +1,7 @@
 import type { emits2obj, PlainProps } from '@xiaohaih/json-form-core';
 import { emits2props, plainProps } from '@xiaohaih/json-form-core';
-import type { TreeSelectChild, Popup as VanPopup } from 'vant';
-import { Field as VanField, TreeSelect as VanTreeSelect } from 'vant';
+import type { TreeSelectChild, Popup as VanPopup, TreeSelect as VanTreeSelect } from 'vant';
+import { Field as VanField } from 'vant';
 import type { ExtractPublicPropTypes, PropType } from 'vue';
 import type { ComponentEmit, ComponentExposed, ComponentProps } from 'vue-component-type-helpers';
 import type { PickerOption } from '../picker/types';
