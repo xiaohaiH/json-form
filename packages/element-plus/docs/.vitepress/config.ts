@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import {
@@ -12,6 +12,16 @@ import { createContentLoader, defineConfig } from 'vitepress';
 import type { DefaultTheme } from 'vitepress/theme';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+
+function escapeHtml(value: string) {
+    return value.replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        '\'': '&#39;',
+    })[character]!);
+}
 
 export default async () => {
     let components: DefaultTheme.SidebarItem[] = [];
@@ -35,6 +45,37 @@ export default async () => {
         themeConfig: {
             search: {
                 provider: 'local',
+                options: {
+                    _render: async (source, env, md) => {
+                        if (env.frontmatter?.search === false) return '';
+
+                        const rawSources = new Map<string, string>();
+                        const importPattern = /import\s+(\w+)\s+from\s+['"]([^'"]+\.vue)\?raw['"];?/g;
+
+                        for (const match of source.matchAll(importPattern)) {
+                            const sourceName = match[1];
+                            const sourcePath = match[2];
+                            if (!sourceName || !sourcePath) continue;
+
+                            rawSources.set(sourceName, readFileSync(resolve(dirname(env.path), sourcePath), 'utf8'));
+                        }
+
+                        const sourceSections = [...source.matchAll(/<SfcPlayground\b([^>]*)\/>/g)]
+                            .map((match) => {
+                                const attributes = match[1] || '';
+                                const sourceName = /:source="(\w+)"/.exec(attributes)?.[1];
+                                const anchorId = /anchor-id="([\w-]+)"/.exec(attributes)?.[1];
+                                const rawSource = sourceName && rawSources.get(sourceName);
+
+                                if (!anchorId || !rawSource) return '';
+
+                                return `<h2 id="${anchorId}">交互示例源码 <a class="header-anchor" href="#${anchorId}" aria-label="Permalink to &quot;交互示例源码&quot;"></a></h2><pre><code>${escapeHtml(rawSource)}</code></pre>`;
+                            })
+                            .join('');
+
+                        return `${await md.renderAsync(source, env)}${sourceSections}`;
+                    },
+                },
                 // provider: 'algolia',
                 // options: {
                 //     appId: '7I5QJDRVQQ',
