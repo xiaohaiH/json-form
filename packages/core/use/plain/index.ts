@@ -32,7 +32,8 @@ export function usePlain<Query extends Record<string, any> = Record<string, any>
     const fieldInfo = computed(() => {
         const { fields, field } = unref(props);
         const _field = (fields || field) as string | string[];
-        const isFieldPath = ((fields && fields[0]) || field!).includes('.');
+        const firstField = fields?.[0] ?? field;
+        const isFieldPath = typeof firstField === 'string' && firstField.includes('.');
         const getValueFunc = isFieldPath ? get : (target: Record<string, any>, key: string) => target[key];
         const setValueFunc = isFieldPath ? vueSet : (target: Record<string, any>, key: string, value: any) => set(target, key, value);
         // const getValue = isFieldPath ? (target: Record<string, any>, path: string) => fields!.map((k) => getValueFunc(target, k as string)).filter(isNotEmptyValue) : getValueFunc;
@@ -158,10 +159,17 @@ export function usePlain<Query extends Record<string, any> = Record<string, any>
         unwatchs.forEach((v) => v());
         const { field } = fieldInfo.value;
         const { query, parentQuery } = unref(props);
-        typeof field === 'string' ? removeAttr(field, query as Query, parentQuery) : field.forEach((k) => removeAttr(k, query as Query, parentQuery));
+        if (typeof field === 'string') {
+            removeAttr(field, query as Query, parentQuery);
+        }
+        else if (isArray(field)) {
+            field.forEach((key) => typeof key === 'string' && removeAttr(key, query as Query, parentQuery));
+        }
     });
     /** 获取指定路径的父级对象, 方便删除属性 */
     function removeAttr(path: string, obj: Record<string, any>, obj2?: Record<string, any>) {
+        if (typeof path !== 'string') return;
+
         if (!path.includes('.')) {
             delete obj[path];
             return;

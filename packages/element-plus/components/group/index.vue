@@ -10,7 +10,7 @@
         <slot v-else-if="$slots.default" :config="finalConfig" :query="query" />
         <template v-else>
             <template v-for="(item, key) of finalConfig" :key="item.as || item.field || item[REWRITE_FIELD_KEY] || key">
-                <component :is="getComponent2(item.t)!" v-if="item" v-bind="item" :field="item.as || item.field || item[REWRITE_FIELD_KEY] || key" :query="query" />
+                <component :is="getComponent2(item.t)!" v-if="item" v-bind="item" :field="item.as || item.field || item[REWRITE_FIELD_KEY]" :query="query" />
             </template>
         </template>
         <template v-if="slots?.append || ($slots as GroupSlots).append">

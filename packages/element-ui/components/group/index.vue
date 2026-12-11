@@ -13,7 +13,7 @@
         <slot v-else-if="hasOwn($slots, 'default')" :config="finalConfig" :query="query" />
         <template v-else>
             <template v-for="(item, key) of finalConfig">
-                <component :is="getComponent2(item.t)" v-if="item" :key="item.as || item.field || item[REWRITE_FIELD_KEY] || key" v-bind="item" :field="item.as || item.field || item[REWRITE_FIELD_KEY] || key" :query="query" v-on="item.on" />
+                <component :is="getComponent2(item.t)" v-if="item" :key="item.as || item.field || item[REWRITE_FIELD_KEY] || key" v-bind="item" :field="item.as || item.field || item[REWRITE_FIELD_KEY]" :query="query" v-on="item.on" />
             </template>
         </template>
         <template v-if="$slots.append">

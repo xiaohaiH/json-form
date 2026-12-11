@@ -1291,8 +1291,8 @@ describe('usePlain-useWrapper组合测试', () => {
                             validator: (query) => {
                                 fieldValidatorSpy();
                                 const email = query.邮箱;
-                                if (email && !email.includes('@')) {
-                                    return '邮箱格式不正确';
+                                if (email && !/^[\w%+-]+(?:\.[\w%+-]+)*@(?:qq|163|gmail|2925|168)\.com$/i.test(email)) {
+                                    return '邮箱格式不正确或域名不在允许范围内';
                                 }
                             },
                         },
@@ -1324,14 +1324,19 @@ describe('usePlain-useWrapper组合测试', () => {
                     wrapperComp.refObj.年龄!.change(25);
                     await wrapperComp.search();
                     expect(fieldValidatorSpy).toHaveBeenCalledTimes(1);
-                    // 由于邮箱格式错误，搜索不应该成功
+                    // 由于邮箱格式错误, 搜索不应该成功
                     expect(searchSpy).not.toHaveBeenCalled();
-                    // 场景2: 纠正邮箱格式
-                    wrapperComp.refObj.邮箱!.change('valid@email.com');
+                    // 域名不在允许范围内时也不能搜索
+                    wrapperComp.refObj.邮箱!.change('valid@example.com');
                     await wrapperComp.search();
                     expect(fieldValidatorSpy).toHaveBeenCalledTimes(2);
+                    expect(searchSpy).not.toHaveBeenCalled();
+                    // 场景2: 纠正邮箱格式和域名
+                    wrapperComp.refObj.邮箱!.change('valid@qq.com');
+                    await wrapperComp.search();
+                    expect(fieldValidatorSpy).toHaveBeenCalledTimes(3);
                     expect(searchSpy).toHaveBeenCalledTimes(1);
-                    expect(mockQuery.value).toEqual({ 邮箱: 'valid@email.com', 年龄: 25 });
+                    expect(mockQuery.value).toEqual({ 邮箱: 'valid@qq.com', 年龄: 25 });
                     // 场景3: 输入超出范围的年龄
                     wrapperComp.refObj.年龄!.change(150);
                     await wrapperComp.search();
@@ -1340,7 +1345,7 @@ describe('usePlain-useWrapper组合测试', () => {
                     wrapperComp.refObj.年龄!.change(30);
                     await wrapperComp.search();
                     expect(searchSpy).toHaveBeenCalledTimes(2);
-                    expect(mockQuery.value).toEqual({ 邮箱: 'valid@email.com', 年龄: 30 });
+                    expect(mockQuery.value).toEqual({ 邮箱: 'valid@qq.com', 年龄: 30 });
                     await nextTick();
                     wrapper.unmount();
                 });
@@ -1687,7 +1692,7 @@ describe('usePlain-useWrapper组合测试', () => {
                 expect(wrapperComp.refObj['区域']!.checked).toBe('大兴');
                 expect(mockModel.value).toEqual({ 城市: '北京', 区域: '大兴', 楼栋: '旺德福' });
                 await nextTick();
-                // 改变城市，区域应该重置
+                // 改变城市, 区域应该重置
                 wrapperComp.refObj['城市']!.change('上海');
                 await nextTick();
                 expect(wrapperComp.refObj['区域']!.checked).toBe('朝阳');
