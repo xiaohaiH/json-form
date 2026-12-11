@@ -34,11 +34,11 @@ export type EventsWithInstance = {
      * @param {ReturnType<typeof getCurrentInstance>} instance vue 实例
      */
     clear: (instance: ReturnType<typeof getCurrentInstance>) => void;
-}
+};
 
 export type EventsWithoutInstance<T extends EventsWithInstance = EventsWithInstance> = {
     [K in keyof T]: T[K] extends (_: any, ...args: infer P) => infer R ? (...args: P) => R : never;
-}
+};
 
 /** 判断是否是 2.7.* 版本, 监听生命周期需对该版本做处理 */
 export const IS_COMPOSITION_VERSION = version.slice(0, 3) === '2.7';

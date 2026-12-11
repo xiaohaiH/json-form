@@ -92,7 +92,7 @@ export function formItemPropsGeneric<Query extends Record<string, any>, OptionQu
 export const formItemProps = formItemPropsGeneric();
 /** 表单项属性类型定义 */
 export type FormItemProps<Query extends Record<string, any>, OptionQuery> = ReturnType<typeof formItemPropsGeneric<Query, OptionQuery>>;
-/** 表单项属性键名数组，排除特定属性 */
+/** 表单项属性键名数组, 排除特定属性 */
 export const formItemPropKeys = Object.keys(formItemProps);
 
 /**

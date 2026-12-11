@@ -16,7 +16,7 @@ import { commonProps, formItemProps } from '../share';
 
 /**
  * 自定义渲染属性生成函数 - 通用版本
- * 支持泛型配置，用于支持不同数据类型的自定义渲染
+ * 支持泛型配置, 用于支持不同数据类型的自定义渲染
  *
  * @returns 自定义渲染属性配置对象
  */
@@ -30,14 +30,14 @@ export function customRenderPropsGeneric<Query extends Record<string, any>, Opti
         ...formItemProps as FormItemProps<Query, OptionQuery>,
         /**
          * 是否渲染为表单项
-         * 当设置为true时，自定义内容会被包装在表单项容器中
-         * 当设置为false时，自定义内容会直接渲染，不包含表单项容器
+         * 当设置为true时, 自定义内容会被包装在表单项容器中
+         * 当设置为false时, 自定义内容会直接渲染, 不包含表单项容器
          * @default true
          */
         renderFormItem: { type: Boolean as PropType<boolean>, default: true },
         /**
          * 自定义渲染函数
-         * 接收选项参数，返回一个渲染函数
+         * 接收选项参数, 返回一个渲染函数
          * 该函数负责生成要渲染的内容
          */
         render: {
@@ -92,6 +92,6 @@ export const customRenderEmits = customRenderEmitsPrivate;
  */
 export type CustomRenderEmits<T> = ReturnType<typeof customRenderEmitsGeneric<T>>;
 
-// 自定义渲染组件没有特定的插槽定义，因为渲染内容完全由render函数决定
+// 自定义渲染组件没有特定的插槽定义, 因为渲染内容完全由render函数决定
 // export interface CustomRenderSlots extends CommonSlots<Record<string, any>> {
 // }

@@ -49,7 +49,7 @@ import { colorPickerEmitsPrivate as emits, colorPickerPropsPrivate as props } fr
 /**
  * @file 颜色选择器组件
  *
- * 基于Element UI的颜色选择器进行封装，提供与JSON表单系统集成的能力
+ * 基于Element UI的颜色选择器进行封装, 提供与JSON表单系统集成的能力
  * 支持动态属性配置、插槽自定义、表单校验等特性
  * 允许用户以可视化方式选择颜色
  */

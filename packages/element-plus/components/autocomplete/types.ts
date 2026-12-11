@@ -83,7 +83,7 @@ export const autocompleteEmitsPrivate = autocompleteEmitsGeneric();
 export const autocompleteEmits = {
     ...elAutocompleteEmits,
     ...autocompleteEmitsPrivate,
-}
+};
 export type AutocompleteEmits<T> = ReturnType<typeof autocompleteEmitsGeneric<T>>;
 
 export interface AutocompleteSlots extends CommonSlots<Record<string, any>> {

@@ -13,7 +13,7 @@ import type { Component, ExtractPropTypes, PropType } from 'vue-demi';
 import type { CommonProps, CommonSlots, CommonSlotsProps, ComponentType, ElObj2Props, FormItemProps } from '../share';
 import { commonProps, formItemProps } from '../share';
 
-/** 获取Element UI数字输入框属性定义，并添加label和placeholder属性 */
+/** 获取Element UI数字输入框属性定义, 并添加label和placeholder属性 */
 const elInputNumberProps = (ElInputNumber as any).props as ElObj2Props<ElInputNumber & { label: string; placeholder: string }>;
 
 /** Element UI数字输入框事件定义 */
@@ -30,7 +30,7 @@ const elInputNumberEmits = {
 
 /**
  * 数字输入框属性生成函数 - 通用版本
- * 支持泛型配置，用于支持不同数据类型的数字输入框
+ * 支持泛型配置, 用于支持不同数据类型的数字输入框
  *
  * @returns 数字输入框属性配置对象
  */
@@ -48,7 +48,7 @@ export function inputNumberPropsGeneric<Query extends Record<string, any>, Optio
         ...formItemProps as FormItemProps<Query, OptionQuery>,
         /** 延迟触发抖动时长(单位 ms) */
         debounceTime: { type: Number as PropType<number>, default: undefined },
-        // 以下为已注释的插槽配置，当前组件未启用
+        // 以下为已注释的插槽配置, 当前组件未启用
         // /** 传递给组件的插槽 */
         // itemSlots: { type: Object as PropType<Partial<{
         //     prefix: ComponentType<InputNumberSlotOption<Query, OptionQuery>>;

@@ -1,7 +1,7 @@
 <template>
     <!--
       上传组件表单项容器
-      禁用Vue ESLint规则以避免检查废弃API的使用，保持与Vue2兼容
+      禁用Vue ESLint规则以避免检查废弃API的使用, 保持与Vue2兼容
     -->
     <!-- eslint-disable vue/no-deprecated-dollar-listeners-api vue/no-v-for-template-key-on-child -->
     <ElFormItem
@@ -34,7 +34,7 @@
                 :disabled="globalReadonly || globalDisabled || contentActualProps2.disabled"
                 v-on="$listeners"
             >
-                <!-- 自定义默认内容插槽，暂时注释掉 -->
+                <!-- 自定义默认内容插槽, 暂时注释掉 -->
                 <template v-if="itemSlots.default" #default>
                     <component :is="getNode(itemSlots.default, slotProps)" v-bind="slotProps" />
                 </template>
@@ -54,7 +54,7 @@
                     <component :is="getNode(itemSlots.tip, slotProps)" v-bind="slotProps" />
                 </template>
 
-                <!-- 动态命名插槽，暂时注释掉
+                <!-- 动态命名插槽, 暂时注释掉
                 <template v-for="(item, slotName) of itemSlots" :key="slotName" #[hyphenate(slotName)]="row">
                     <component :is="getNode(item)" v-bind="slotProps" v-bind.prop="row" :uploadRef="uploadRef" />
                 </template> -->
@@ -81,13 +81,13 @@ import { useCommonSetup } from '../use';
 import type { UploadSlots } from './types';
 import { uploadEmitsPrivate as emits, genFileId, uploadPropsPrivate as props } from './types';
 
-/** 用户上传文件类型，从UploadFile类型扩展并修改部分属性为可选 */
+/** 用户上传文件类型, 从UploadFile类型扩展并修改部分属性为可选 */
 type UploadUserFile = Omit<UploadFile, 'status' | 'uid'> & Partial<Pick<UploadFile, 'status' | 'uid'>>;
 
 /**
  * @file 上传组件
  *
- * 基于Element UI的上传组件进行封装，提供与JSON表单系统集成的能力
+ * 基于Element UI的上传组件进行封装, 提供与JSON表单系统集成的能力
  * 支持动态属性配置、插槽自定义、文件大小限制、文件数量限制等特性
  * 包含文件上传前的校验、文件大小限制、文件重复检测等功能
  */
@@ -103,22 +103,22 @@ export default defineComponent({
     emits,
     // slots: Object as SlotsType<UploadSlots>,
     setup(props, ctx) {
-        // 上传组件实例引用，用于调用上传组件内部方法
+        // 上传组件实例引用, 用于调用上传组件内部方法
         const uploadRef = ref<InstanceType<typeof ElUpload>>();
 
         const plain = usePlain(props);
         const { formItemActualProps, contentActualProps, slotProps } = useCommonSetup(props, ctx, plain);
-        // 实际传给上传组件的属性，排除已经在组件中单独处理的事件属性
+        // 实际传给上传组件的属性, 排除已经在组件中单独处理的事件属性
         const contentActualProps2 = computed(() => {
             const { onExceed, onRemove, onError, ...args } = contentActualProps.value;
             return args;
         });
 
-        // 计算最终的http请求处理函数，如果有自定义的httpRequest则使用customHttpRequest包装
+        // 计算最终的http请求处理函数, 如果有自定义的httpRequest则使用customHttpRequest包装
         const finalHttpRequest = computed(() => props.httpRequest && customHttpRequest);
         /**
          * 自定义HTTP请求处理函数
-         * 防止Promise结果和回调函数都执行时，结果会执行两次
+         * 防止Promise结果和回调函数都执行时, 结果会执行两次
          *
          * @param option 上传请求选项
          * @returns 处理结果
@@ -127,14 +127,14 @@ export default defineComponent({
             let isFinish = false;
             const _option = { ...option, onSuccess, onError };
 
-            // 包装成功回调函数，确保只执行一次
+            // 包装成功回调函数, 确保只执行一次
             function onSuccess(...args: Parameters<UploadRequestOptions['onSuccess']>) {
                 if (isFinish) return;
                 isFinish = true;
                 option.onSuccess(...args);
             }
 
-            // 包装错误回调函数，确保只执行一次
+            // 包装错误回调函数, 确保只执行一次
             function onError(...args: Parameters<UploadRequestOptions['onError']>) {
                 if (isFinish) return;
                 isFinish = true;
@@ -143,12 +143,12 @@ export default defineComponent({
 
             // 调用用户自定义的httpRequest处理函数
             const r = props.httpRequest!(_option);
-            // 如果返回Promise，则处理异步结果
+            // 如果返回Promise, 则处理异步结果
             if (r instanceof Promise) r.then(onSuccess).catch(onError);
             else return r;
         }
 
-        // 组件挂载后的处理，主要是拦截上传事件
+        // 组件挂载后的处理, 主要是拦截上传事件
         onMounted(() => {
             const insetUploadRef = uploadRef.value?.$refs['upload-inner'] as any;
             if (!insetUploadRef) return;
@@ -200,7 +200,7 @@ export default defineComponent({
          */
         function handleExceed(files: File[], uploadFiles: UploadFile[]) {
             const _props = contentActualProps.value;
-            // 如果用户提供了自定义的onExceed处理函数，则直接调用
+            // 如果用户提供了自定义的onExceed处理函数, 则直接调用
             if (_props.onExceed) return _props.onExceed(files as any, uploadFiles);
 
             const _checked = (plain.checked.value as UploadFile[]) || [];

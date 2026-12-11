@@ -172,7 +172,7 @@ export interface CellGroupProps<
     /** 重写插槽声明 */
     slots?: PureGroupProps<Query, OptionQuery>['slots'] & {
         /** 自定义分组标题 */
-        title?: ComponentType<{ query: Query; wrapper?: ReturnType<typeof getProvideValue<Query, OptionQuery, Ref<ComponentExposed<typeof VanForm>>>>  }>;
+        title?: ComponentType<{ query: Query; wrapper?: ReturnType<typeof getProvideValue<Query, OptionQuery, Ref<ComponentExposed<typeof VanForm>>>> }>;
     };
     /** 渲染的子条件(重写该属性以补充声明) */
     config?: MaybeFunction<[{ query: Query; wrapper?: ReturnType<typeof getProvideValue<Query, OptionQuery, Ref<ComponentExposed<typeof VanForm>>>> }], JSONFormOption<Field, Query, Option, OptionQuery>[] | Record<keyof Query, JSONFormOption<Field, Query, Option, OptionQuery>>>;

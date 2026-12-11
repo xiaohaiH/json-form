@@ -63,7 +63,7 @@ export const treeSelectEmits = {
     focus: (ev: FocusEvent) => true,
     clear: () => true,
     ...treeSelectEmitsPrivate,
-}
+};
 export type TreeSelectEmits<T> = ReturnType<typeof treeSelectEmitsGeneric<T>>;
 
 export interface TreeSelectSlots extends CommonSlots<Record<string, any>> {

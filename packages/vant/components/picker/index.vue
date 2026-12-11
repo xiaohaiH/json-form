@@ -61,18 +61,18 @@ export default defineComponent({
             const columnsFieldNames = { text: _columnsFieldNames.text || 'text', value: _columnsFieldNames.value || 'value', children: _columnsFieldNames.children || 'children' };
             if (format) return format({ source, value, columnsFieldNames, showAllLevels, separator });
 
-            // 判断是否为扁平多列结构（source 中的元素是数组）
+            // 判断是否为扁平多列结构(source 中的元素是数组)
             const isMultiColumnFlat = source.length > 0 && Array.isArray(source[0]);
 
             if (isMultiColumnFlat) {
-                // 1. 扁平的多列：每列独立查找
+                // 1. 扁平的多列: 每列独立查找
                 return value.map((val, i) => {
                     const column = source[i] || [];
                     const item = column.find((opt: Record<string, any>) => opt[columnsFieldNames.value] === val);
                     return item ? item[columnsFieldNames.text] : '';
                 }).filter(Boolean).join(separator);
             }
-            // 2. 树形级联或单列：逐级查找
+            // 2. 树形级联或单列: 逐级查找
             const texts: string[] = [];
             let currentOptions = source;
             for (const val of value) {

@@ -13,7 +13,7 @@ function camelize(name: string) {
  * @tip
  * props 尽量用 as const, 防止内部的 required 选项无法被识别
  * 当 emits 为数组时, 需要用 as const, 否则无法识别出事件名称
- * 
+ *
  * @example
  * ```ts
  * const typeDef = { type: Function };
@@ -40,7 +40,7 @@ export type Emits2Props<T> = UnionToIntersection<
  * @param {(string[] | object | null)[]} emits 待转换的 emits
  * @tip
  * 当 emits 为数组时, 需要用 as const, 否则无法识别出事件名称
- * 
+ *
  * @example
  * ```ts
  * emits = { click: noop, dataChange: noop }; // return { click: noop, dataChange: noop }
@@ -81,17 +81,17 @@ export function emits2obj<E extends (string[] | Record<string, any> | null | und
  * ```
  */
 export type ExtractEvents<U>
-// 由联合类型转为交叉类型
-= UnionToIntersection<
+    // 由联合类型转为交叉类型
+    = UnionToIntersection<
     // 如果类型不为 Result2 之类时, 进入判断, 否则直接返回
-    FuncNoopType extends U
+        FuncNoopType extends U
         // 如果匹配, 说明不是 Result1 类型, 进入判断
-        ? Exclude<U, FuncNoopType> extends never
-            ? U
+            ? Exclude<U, FuncNoopType> extends never
+                ? U
             // 排除 Result1 中的 FuncNoopType
-            : Exclude<U, FuncNoopType>
-        : U
->;
+                : Exclude<U, FuncNoopType>
+            : U
+    >;
 
 export type FuncNoopType = Record<string, () => true>;
 

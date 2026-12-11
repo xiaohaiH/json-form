@@ -25,7 +25,7 @@ const elSliderEmits = {
 
 /**
  * 滑块组件属性生成函数 - 通用版本
- * 支持泛型配置，用于支持不同数据类型的滑块组件
+ * 支持泛型配置, 用于支持不同数据类型的滑块组件
  *
  * @returns 滑块组件属性配置对象
  */
@@ -58,7 +58,7 @@ export interface SliderSlotOption<Query extends Record<string, any>, OptionQuery
 /** 组件属性配置 - 私有 */
 export const sliderPropsPrivate = sliderPropsGeneric();
 
-/** 组件属性配置 - 外部调用（包含事件映射） */
+/** 组件属性配置 - 外部调用(包含事件映射) */
 export const sliderProps = emits2props({
     ...elSliderProps,
     ...sliderPropsPrivate,

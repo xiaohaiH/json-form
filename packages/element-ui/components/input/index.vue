@@ -72,7 +72,7 @@ import { inputEmitsPrivate as emits, inputPropsPrivate as props } from './types'
 /**
  * 输入框组件
  *
- * 基于Element UI的Input组件进行封装，提供更丰富的功能和更灵活的配置
+ * 基于Element UI的Input组件进行封装, 提供更丰富的功能和更灵活的配置
  * 支持表单项配置、动态属性、插槽定制等特性
  */
 export default defineComponent({

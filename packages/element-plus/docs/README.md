@@ -1,6 +1,6 @@
 # ElementPlus 组件文档
 
-这是 ElementPlus 组件的 JSON Form 封装库的完整文档.
+这是 ElementPlus 组件的 JSON Form 封装库的完整文档
 
 ## 文档结构
 

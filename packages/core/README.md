@@ -3,18 +3,18 @@
 [![npm version](https://img.shields.io/npm/v/@xiaohaih/json-form-core.svg)](https://www.npmjs.com/package/@xiaohaih/json-form-core)
 [![npm downloads](https://img.shields.io/npm/dm/@xiaohaih/json-form-core.svg)](https://www.npmjs.com/package/@xiaohaih/json-form-core)
 
-`@xiaohaih/json-form-core` 是 json-form 库的核心模块，提供零 UI 依赖的纯逻辑实现。它通过组合式 API 实现表单项的状态管理、依赖关系追踪、数据源管理等核心功能。
+`@xiaohaih/json-form-core` 是 json-form 库的核心模块, 提供零 UI 依赖的纯逻辑实现; 它通过组合式 API 实现表单项的状态管理、依赖关系追踪、数据源管理等核心功能
 
 ## ✨ 特性
 
-- 🚀 **零 UI 依赖**: 纯逻辑实现，不依赖任何 UI 框架
-- 🔄 **组合式 API**: 基于 Vue 3 Composition API，支持 Vue 2.7+
+- 🚀 **零 UI 依赖**: 纯逻辑实现, 不依赖任何 UI 框架
+- 🔄 **组合式 API**: 基于 Vue 3 Composition API, 支持 Vue 2.7+
 - 📦 **TypeScript**: 完整的类型定义和类型推导
 - 🎯 **依赖追踪**: 智能的字段间依赖关系管理
-- 🔍 **数据源管理**: 支持静态和动态数据源，优先级自动处理
-- ✅ **表单校验**: 内置简单的全局校验机制，支持异步校验
+- 🔍 **数据源管理**: 支持静态和动态数据源, 优先级自动处理
+- ✅ **表单校验**: 内置简单的全局校验机制, 支持异步校验
 - 🔗 **生命周期钩子**: 丰富的钩子函数用于自定义逻辑
-- 🧩 **模块化设计**: 核心功能解耦，支持扩展
+- 🧩 **模块化设计**: 核心功能解耦, 支持扩展
 
 ## 📦 安装
 
@@ -33,7 +33,7 @@ yarn add @xiaohaih/json-form-core
 
 ### 核心概念
 
-json-form 采用 **组合式架构设计**，将表单逻辑与 UI 层完全解耦：
+json-form 采用 **组合式架构设计**, 将表单逻辑与 UI 层完全解耦:
 
 ```
 ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
@@ -49,7 +49,7 @@ json-form 采用 **组合式架构设计**，将表单逻辑与 UI 层完全解�
 
 #### useWrapper (容器组件)
 
-表单容器的核心逻辑，负责：
+表单容器的核心逻辑, 负责:
 
 - 管理整个表单的状态 (`query` 对象)
 - 协调所有表单项的注册和通信
@@ -58,7 +58,7 @@ json-form 采用 **组合式架构设计**，将表单逻辑与 UI 层完全解�
 
 #### usePlain (表单项组件)
 
-单个表单项的核心逻辑，负责：
+单个表单项的核心逻辑, 负责:
 
 - 管理字段值的状态同步
 - 处理依赖关系和级联更新
@@ -131,15 +131,15 @@ const cityPlain = usePlain({
 
 #### Props
 
-| 属性名     | 类型                                  | 默认值      | 描述                 |
-| :--------- | :------------------------------------ | :---------- | :------------------- |
-| realtime   | `boolean`                             | `undefined` | 是否实时触发搜索事件 |
-| backfill   | `Record<string, any>`                 | -           | 回填数据             |
-| model | `Record<string, any>`                 | -           | 双向绑定值           |
-| validator  | `(query: Record<string, any>) => any` | -           | 表单级校验函数       |
-| toast      | `(msg: string) => void`               | -           | 校验失败提示         |
-| readonly   | `boolean`                             | -           | 表单只读状态         |
-| disabled   | `boolean`                             | -           | 表单禁用状态         |
+| 属性名    | 类型                                  | 默认值      | 描述                 |
+| :-------- | :------------------------------------ | :---------- | :------------------- |
+| realtime  | `boolean`                             | `undefined` | 是否实时触发搜索事件 |
+| backfill  | `Record<string, any>`                 | -           | 回填数据             |
+| model     | `Record<string, any>`                 | -           | 双向绑定值           |
+| validator | `(query: Record<string, any>) => any` | -           | 表单级校验函数       |
+| toast     | `(msg: string) => void`               | -           | 校验失败提示         |
+| readonly  | `boolean`                             | -           | 表单只读状态         |
+| disabled  | `boolean`                             | -           | 表单禁用状态         |
 
 #### 返回值
 
@@ -258,7 +258,7 @@ const customPlain = usePlain({
 
 ## 🤝 贡献
 
-欢迎提交 Issue 和 Pull Request！
+欢迎提交 Issue 和 Pull Request!
 
 ## 📄 许可证
 

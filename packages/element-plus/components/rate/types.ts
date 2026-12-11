@@ -47,7 +47,7 @@ export const rateEmitsPrivate = rateEmitsGeneric();
 export const rateEmits = {
     ...elRateEmits,
     ...rateEmitsPrivate,
-}
+};
 export type RateEmits<T> = ReturnType<typeof rateEmitsGeneric<T>>;
 
 export interface RateSlots extends CommonSlots<Record<string, any>> {

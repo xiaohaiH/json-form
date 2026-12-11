@@ -49,7 +49,7 @@ export const checkboxEmitsPrivate = checkboxEmitsGeneric();
 export const checkboxEmits = {
     ...elCheckboxEmits,
     ...checkboxEmitsPrivate,
-}
+};
 export type CheckboxEmits<T> = ReturnType<typeof checkboxEmitsGeneric<T>>;
 
 export interface CheckboxSlots extends CommonSlots<Record<string, any>> {

@@ -44,7 +44,7 @@ export default defineComponent({
         }
         function focusHandle(event: Event) {
             nextTick(adjustTextareaSize);
-            // readonly not work in legacy mobile safari
+            // 旧版移动端 Safari 不支持 readonly
             props.readonly && blur();
         };
         function blurHandle() {

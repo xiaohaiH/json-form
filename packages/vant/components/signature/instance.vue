@@ -32,7 +32,7 @@ function getSize(canvas: HTMLCanvasElement) {
  * @param {object} opt - 绘制选项
  * @param {HTMLCanvasElement} opt.canvas - 待渲染的画布
  * @param {string} opt.src - 图片来源
- * @param {CanvasRenderingContext2D} [opt.ctx] - 画布上下文，若未提供则使用 canvas.getContext('2d') 获取
+ * @param {CanvasRenderingContext2D} [opt.ctx] - 画布上下文, 若未提供则使用 canvas.getContext('2d') 获取
  * @param {() => boolean} [opt.allowPaint] - 是否允许绘制, 默认为 true
  */
 function drawImage(opt: {
@@ -114,7 +114,7 @@ export default defineComponent({
                 nextTick(() => isResetting.value = false);
                 signatureRef.value.clear();
             }
-            // 兼容低版本的 VanSignature 组件，低版本没有 clear 方法
+            // 兼容低版本的 VanSignature 组件, 低版本没有 clear 方法
             else {
                 const { canvas, ctx } = getCanvas();
                 if (!(canvas && ctx)) return;

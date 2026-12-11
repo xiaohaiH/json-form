@@ -62,7 +62,7 @@ import { cascaderEmitsPrivate as emits, cascaderPropsPrivate as props } from './
 /**
  * @file 级联选择器组件
  *
- * 基于Element UI的级联选择器进行封装，提供与JSON表单系统集成的能力
+ * 基于Element UI的级联选择器进行封装, 提供与JSON表单系统集成的能力
  * 支持动态属性配置、插槽自定义、表单校验等特性
  */
 export default defineComponent({

@@ -1,7 +1,7 @@
 <template>
     <!--
       滑块表单项容器
-      禁用Vue ESLint规则以避免检查废弃API的使用，保持与Vue2兼容
+      禁用Vue ESLint规则以避免检查废弃API的使用, 保持与Vue2兼容
     -->
     <!-- eslint-disable vue/no-deprecated-dollar-listeners-api vue/no-v-for-template-key-on-child -->
     <ElFormItem
@@ -52,7 +52,7 @@ import { sliderEmitsPrivate as emits, sliderPropsPrivate as props } from './type
 /**
  * @file 滑块组件
  *
- * 基于Element UI的滑块组件进行封装，提供与JSON表单系统集成的能力
+ * 基于Element UI的滑块组件进行封装, 提供与JSON表单系统集成的能力
  * 支持动态属性配置、插槽自定义、表单校验等特性
  */
 export default defineComponent({

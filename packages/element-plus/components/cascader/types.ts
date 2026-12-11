@@ -41,7 +41,7 @@ export const cascaderPropsPrivate = cascaderPropsGeneric();
 export const cascaderProps = {
     ...elCascaderProps,
     ...cascaderPropsPrivate,
-}
+};
 export type CascaderProps<Query extends Record<string, any>, OptionQuery extends Record<string, any>> = ExtractPublicPropTypes<ReturnType<typeof cascaderPropsGeneric<Query, OptionQuery>>>;
 
 /** 组件事件 - 私有 */
@@ -55,7 +55,7 @@ export const cascaderEmitsPrivate = cascaderEmitsGeneric();
 export const cascaderEmits = {
     ...elCascaderEmits,
     ...cascaderEmitsPrivate,
-}
+};
 export type CascaderEmits<T> = ReturnType<typeof cascaderEmitsGeneric<T>>;
 
 export interface CascaderSlots extends CommonSlots<Record<string, any>> {

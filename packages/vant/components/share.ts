@@ -46,7 +46,7 @@ export type CommonProps<Query extends Record<string, any>, OptionQuery> = Return
 export interface CommonSlots<T = Record<string, any>> {
     /** 自定义输入框左侧文本 */
     label?: ComponentType<CommonSlotsProps<any, any> & T>;
-    /** 自定义输入框，使用此插槽后，与输入框相关的属性和事件将失效 */
+    /** 自定义输入框, 使用此插槽后, 与输入框相关的属性和事件将失效 */
     input?: ComponentType<CommonSlotsProps<any, any> & T>;
     /** 自定义输入框头部图标 */
     leftIcon?: ComponentType<CommonSlotsProps<any, any> & T>;

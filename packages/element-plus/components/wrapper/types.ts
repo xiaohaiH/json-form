@@ -96,7 +96,7 @@ export const formEmitsPrivate = formEmitsGeneric() as ReturnType<typeof formEmit
 export const formEmits = {
     ...elFormEmits,
     ...formEmitsPrivate,
-}
+};
 
 /**
  * 表单事件类型定义

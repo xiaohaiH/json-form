@@ -13,7 +13,7 @@ function loadModule(name) {
 }
 
 function writeContent(dest, content) {
-    // unlink for pnpm, #92
+    // 为 pnpm 解除链接, 参见 #92
     try {
         fs.unlinkSync(dest);
     }

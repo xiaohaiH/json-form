@@ -49,7 +49,7 @@ export const inputOtpEmitsPrivate = inputOtpEmitsGeneric();
 export const inputOtpEmits = {
     ...elInputOtpEmits,
     ...inputOtpEmitsPrivate,
-}
+};
 export type InputOtpEmits<T> = ReturnType<typeof inputOtpEmitsGeneric<T>>;
 
 export interface InputOtpSlots extends CommonSlots<Record<string, any>> {

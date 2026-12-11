@@ -80,7 +80,7 @@ export function unregisterComponent(name: string) {
 
 /**
  * 获取指定组件
- * 根据组件类型名称获取对应的组件实例，优先从用户自定义组件中查找
+ * 根据组件类型名称获取对应的组件实例, 优先从用户自定义组件中查找
  *
  * @param {string} name - 组件类型名称
  * @returns {ComponentTypeDef | null} - 返回指定的组件

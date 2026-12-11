@@ -1,6 +1,6 @@
 <template>
     <!-- eslint-disable vue/no-deprecated-dollar-listeners-api vue/no-v-for-template-key-on-child -->
-    <!-- 开关组件的表单项容器，当不隐藏时显示 -->
+    <!-- 开关组件的表单项容器, 当不隐藏时显示 -->
     <ElFormItem
         v-if="!hide"
         :class="`json-form-item json-form-item--switch json-form-item--${field} json-form-item--${!!slots.postfix}`"
@@ -15,7 +15,7 @@
         <template v-if="slots.default">
             <component :is="getNode(slots.default, slotProps)" v-bind="slotProps" />
         </template>
-        <!-- 无默认插槽时，显示开关组件 -->
+        <!-- 无默认插槽时, 显示开关组件 -->
         <slot v-else v-bind="slotProps">
             <ElSwitch
                 :value="checked"
@@ -30,7 +30,7 @@
         <template v-if="slots.after || $slots.after">
             <component :is="getNode(slots.after || $slots.after, slotProps)" v-bind="slotProps" />
         </template>
-        <!-- 后缀插槽，用于展示额外信息 -->
+        <!-- 后缀插槽, 用于展示额外信息 -->
         <div v-if="slots.postfix || $slots.postfix" class="json-form-item__postfix">
             <component :is="getNode(slots.postfix || $slots.postfix)" />
         </div>
@@ -49,8 +49,8 @@ import { switchEmitsPrivate as emits, switchPropsPrivate as props } from './type
 /**
  * HSwitch 开关组件
  *
- * 该组件封装了Element UI的ElSwitch组件，提供了一个带表单项的开关控件
- * 支持所有ElSwitch的属性和事件，并扩展了一些额外功能
+ * 该组件封装了Element UI的ElSwitch组件, 提供了一个带表单项的开关控件
+ * 支持所有ElSwitch的属性和事件, 并扩展了一些额外功能
  */
 export default defineComponent({
     name: 'HSwitch',

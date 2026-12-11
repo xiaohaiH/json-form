@@ -63,7 +63,7 @@ export const datePickerEmits = {
     panelChange: (date: Date | [Date, Date], mode: 'month' | 'year', view?: string) => true,
     visibleChange: (visibility: boolean) => true,
     ...datePickerEmitsPrivate,
-}
+};
 export type DatePickerEmits<T> = ReturnType<typeof datePickerEmitsGeneric<T>>;
 
 export interface DatePickerSlots extends CommonSlots<Record<string, any>> {

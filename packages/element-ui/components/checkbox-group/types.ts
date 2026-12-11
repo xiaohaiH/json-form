@@ -22,12 +22,12 @@ const elCheckboxGroupEmits = {
 };
 /** 获取Element UI复选框属性定义 */
 const elCheckboxProps = (ElCheckbox as any).props as ElObj2Props<ElCheckbox>;
-/** Element UI复选框事件定义，与复选框组共用 */
+/** Element UI复选框事件定义, 与复选框组共用 */
 const elCheckboxEmits = elCheckboxGroupEmits;
 
 /**
  * 复选框组属性生成函数 - 通用版本
- * 支持泛型配置，用于支持不同数据类型的复选框组
+ * 支持泛型配置, 用于支持不同数据类型的复选框组
  * @returns 复选框组属性配置对象
  */
 export function checkboxGroupPropsGeneric<Query extends Record<string, any>, OptionQuery extends Record<string, any>>() {
@@ -42,15 +42,15 @@ export function checkboxGroupPropsGeneric<Query extends Record<string, any>, Opt
         ...commonProps as CommonProps<_Prop, CheckboxGroupSlotOption<Query, OptionQuery>, Query, OptionQuery>,
         // 继承表单项属性
         ...formItemProps as FormItemProps<Query, OptionQuery>,
-        /** 展示的字段名，用于从选项对象中获取显示文本 */
+        /** 展示的字段名, 用于从选项对象中获取显示文本 */
         labelKey: { type: String as PropType<string>, default: 'label' },
-        /** 提交的字段名，用于从选项对象中获取值 */
+        /** 提交的字段名, 用于从选项对象中获取值 */
         valueKey: { type: String as PropType<string>, default: 'value' },
-        /** 复选框类型(checkbox|button)，可选普通复选框或按钮式复选框 @default checkbox */
+        /** 复选框类型(checkbox|button), 可选普通复选框或按钮式复选框 @default checkbox */
         type: { type: String as PropType<'checkbox' | 'button'>, default: 'checkbox' },
-        /** 选项禁用状态字段名，用于从选项对象中获取禁用状态 @default disabled */
+        /** 选项禁用状态字段名, 用于从选项对象中获取禁用状态 @default disabled */
         disabledKey: { type: String as PropType<string>, default: 'disabled' },
-        /** 暴露给单个复选框的属性，适用于Checkbox或CheckboxButton组件 */
+        /** 暴露给单个复选框的属性, 适用于Checkbox或CheckboxButton组件 */
         itemProps: { type: Object as PropType<Partial<ExtractPropTypes<ReturnType<typeof emits2props<typeof elCheckboxProps, [NonNullable<typeof elCheckboxEmits>]>>>>> },
         /** 传递给组件的插槽 */
         itemSlots: { type: Object as PropType<Partial<{
@@ -69,7 +69,7 @@ export interface CheckboxGroupSlotOption<Query extends Record<string, any>, Opti
 /** 组件属性配置 - 私有 */
 export const checkboxGroupPropsPrivate = checkboxGroupPropsGeneric();
 
-/** 组件属性配置 - 外部调用（包含事件映射） */
+/** 组件属性配置 - 外部调用(包含事件映射) */
 export const checkboxGroupProps = emits2props({
     ...elCheckboxGroupProps,
     ...checkboxGroupPropsPrivate,

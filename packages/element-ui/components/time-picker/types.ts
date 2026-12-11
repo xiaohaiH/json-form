@@ -27,7 +27,7 @@ const elTimePickerEmits = {
 
 /**
  * 时间选择器组件属性生成函数 - 通用版本
- * 支持泛型配置，用于支持不同数据类型的时间选择器组件
+ * 支持泛型配置, 用于支持不同数据类型的时间选择器组件
  *
  * @returns 时间选择器组件属性配置对象
  */
@@ -43,7 +43,7 @@ export function timePickerPropsGeneric<Query extends Record<string, any>, Option
         ...commonProps as CommonProps<_Prop, TimePickerSlotOption<Query, OptionQuery>, Query, OptionQuery>,
         /** 继承表单项属性 */
         ...formItemProps as FormItemProps<Query, OptionQuery>,
-        /** 日期格式化的类型，用于指定时间值的格式 @default 'HH:mm:ss' */
+        /** 日期格式化的类型, 用于指定时间值的格式 @default 'HH:mm:ss' */
         valueFormat: { type: String as PropType<string>, default: 'HH:mm:ss' },
         // /** 传递给组件的插槽 */
         // itemSlots: { type: Object as PropType<Partial<{
@@ -61,7 +61,7 @@ export interface TimePickerSlotOption<Query extends Record<string, any>, OptionQ
 /** 组件属性配置 - 私有 */
 export const timePickerPropsPrivate = timePickerPropsGeneric();
 
-/** 组件属性配置 - 外部调用（包含事件映射） */
+/** 组件属性配置 - 外部调用(包含事件映射) */
 export const timePickerProps = emits2props({
     ...elTimePickerProps,
     ...timePickerPropsPrivate,

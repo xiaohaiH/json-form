@@ -25,7 +25,7 @@ const elSwitchEmits = {
 
 /**
  * 开关组件属性生成函数 - 通用版本
- * 支持泛型配置，用于支持不同数据类型的开关组件
+ * 支持泛型配置, 用于支持不同数据类型的开关组件
  *
  * @returns 开关组件属性配置对象
  */
@@ -58,7 +58,7 @@ export interface SwitchSlotOption<Query extends Record<string, any>, OptionQuery
 /** 组件属性配置 - 私有 */
 export const switchPropsPrivate = switchPropsGeneric();
 
-/** 组件属性配置 - 外部调用（包含事件映射） */
+/** 组件属性配置 - 外部调用(包含事件映射) */
 export const switchProps = emits2props({
     ...elSwitchProps,
     ...switchPropsPrivate,

@@ -71,7 +71,7 @@ import { checkboxGroupEmitsPrivate as emits, checkboxGroupPropsPrivate as props 
 /**
  * @file 复选框组组件
  *
- * 基于Element UI的复选框组进行封装，提供与JSON表单系统集成的能力
+ * 基于Element UI的复选框组进行封装, 提供与JSON表单系统集成的能力
  * 支持动态属性配置、插槽自定义、表单校验等特性
  * 可切换普通复选框和按钮式复选框
  */

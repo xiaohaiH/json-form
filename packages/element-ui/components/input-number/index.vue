@@ -55,7 +55,7 @@ import { inputNumberEmitsPrivate as emits, inputNumberPropsPrivate as props } fr
 /**
  * @file 数字输入框组件
  *
- * 基于Element UI的数字输入框进行封装，提供与JSON表单系统集成的能力
+ * 基于Element UI的数字输入框进行封装, 提供与JSON表单系统集成的能力
  * 支持动态属性配置、插槽自定义、表单校验等特性
  * 提供防抖动和实时搜索支持
  */
@@ -94,8 +94,8 @@ export default defineComponent({
 
         /**
          * 回车键处理函数
-         * 立即触发搜索，不等待延时
-         * 注意：当前模板中此函数已被注释，不再使用
+         * 立即触发搜索, 不等待延时
+         * 注意: 当前模板中此函数已被注释, 不再使用
          *
          * @param {Event|KeyboardEvent} ev - 键盘事件对象
          */
@@ -104,7 +104,6 @@ export default defineComponent({
             plain.checked.value !== tempChecked.value && (plain.checked.value = tempChecked.value);
             plain.wrapper?.search();
         }
-
 
         return {
             hyphenate,

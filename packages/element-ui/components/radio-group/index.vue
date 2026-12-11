@@ -71,9 +71,9 @@ import { radioGroupEmitsPrivate as emits, radioGroupPropsPrivate as props } from
 /**
  * @file 单选框组组件
  *
- * 基于Element UI的单选框组进行封装，提供与JSON表单系统集成的能力
+ * 基于Element UI的单选框组进行封装, 提供与JSON表单系统集成的能力
  * 支持动态属性配置、插槽自定义、表单校验等特性
- * 可切换普通单选框和按钮式单选框，支持可取消选择功能
+ * 可切换普通单选框和按钮式单选框, 支持可取消选择功能
  */
 export default defineComponent({
     name: 'HRadioGroup',
@@ -91,7 +91,7 @@ export default defineComponent({
         // 根据type属性决定使用普通单选框还是按钮式单选框
         const radioType = computed(() => (props.type === 'button' ? 'ElRadioButton' : 'ElRadio'));
         // 根据cancelable属性决定是否监听点击事件实现可取消选择
-        // 如果不可取消，则返回null（不监听事件）
+        // 如果不可取消, 则返回null(不监听事件)
         const eventName = computed(() => (props.cancelable ? 'click' : null));
 
         const plain = usePlain(props);
@@ -101,13 +101,13 @@ export default defineComponent({
 
         /**
          * 自定义单选框选中事件处理
-         * 实现可取消选择功能：如果点击当前已选中的选项，则清空选择
+         * 实现可取消选择功能: 如果点击当前已选中的选项, 则清空选择
          *
          * @param {string} newVal - 点击的选项值
          * @param {string} currentVal - 当前已选中的值
          */
         function customChange(newVal: string, currentVal: any) {
-            // 如果点击的是当前已选中项，则设置为空值；否则设置为新值
+            // 如果点击的是当前已选中项, 则设置为空值; 否则设置为新值
             const val = newVal === currentVal ? '' : newVal;
             plain.change(val);
             val === '' && (document.activeElement as HTMLInputElement)?.blur?.();

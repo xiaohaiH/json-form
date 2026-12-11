@@ -79,7 +79,6 @@ export default defineComponent({
         const plain = usePlain(props);
         const { formItemActualProps, contentActualProps, slotProps } = useCommonSetup(props, ctx, plain);
 
-
         return {
             hyphenate,
             getNode,

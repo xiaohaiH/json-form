@@ -11,7 +11,7 @@ const elInputNumberEmits = emits2obj(ElInputNumber.emits);
 
 /** 组件传参 - 私有 */
 export function inputNumberPropsGeneric<Query extends Record<string, any>, OptionQuery extends Record<string, any>>() {
-    type _Prop = typeof elInputNumberProps
+    type _Prop = typeof elInputNumberProps;
 
     return {
         ...{} as _Prop,
@@ -53,7 +53,7 @@ export const inputNumberEmitsPrivate = inputNumberEmitsGeneric();
 export const inputNumberEmits = {
     ...elInputNumberEmits,
     ...inputNumberEmitsPrivate,
-}
+};
 export type InputNumberEmits<T> = ReturnType<typeof inputNumberEmitsGeneric<T>>;
 
 export interface InputNumberSlots extends CommonSlots<Record<string, any>> {

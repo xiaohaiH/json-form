@@ -26,4 +26,3 @@ export * from '../upload/index';
 
 export const HDatetimePicker = { render: () => null };
 export interface DatetimePickerProps<A, B> {}
-

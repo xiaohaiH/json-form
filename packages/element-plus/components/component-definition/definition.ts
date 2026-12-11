@@ -1,4 +1,4 @@
-// 组件模板文件， 为低版本做兼容
+// 组件模板文件, 为低版本做兼容
 // 内部注册的且未循环引用的组件
 // postinstall 脚本的参考文件
 export * from '../autocomplete/index';

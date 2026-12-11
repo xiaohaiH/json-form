@@ -3,18 +3,18 @@
 [![npm version](https://img.shields.io/npm/v/@xiaohaih/json-form-core.svg)](https://www.npmjs.com/package/@xiaohaih/json-form-core)
 [![npm downloads](https://img.shields.io/npm/dm/@xiaohaih/json-form-core.svg)](https://www.npmjs.com/package/@xiaohaih/json-form-core)
 
-`json-form` 是一个基于 Vue 的动态表单库，通过 JSON 配置即可渲染完整的表单组件。支持表单项间的复杂依赖关系、数据校验、多种 UI 框架适配等高级功能。
+`json-form` 是一个基于 Vue 的动态表单库, 通过 JSON 配置即可渲染完整的表单组件; 支持表单项间的复杂依赖关系、数据校验、多种 UI 框架适配等高级功能
 
 ## ✨ 特性
 
-- 🎯 **JSON 配置驱动**: 通过 JSON 对象配置表单，无需手写模板
+- 🎯 **JSON 配置驱动**: 通过 JSON 对象配置表单, 无需手写模板
 - 🔗 **智能依赖**: 支持表单项间的级联依赖和数据联动
 - ✅ **表单校验**: 沿用 UI 框架本身的校验机制
 - 🎨 **多 UI 适配**: 支持 Element UI、Element Plus、Vant 等主流 UI 框架
-- 📦 **模块化设计**: 核心逻辑与 UI 层解耦，支持扩展
-- 🎪 **Vue 3 优先**: 基于 Vue 3 Composition API，同时支持 Vue 2
+- 📦 **模块化设计**: 核心逻辑与 UI 层解耦, 支持扩展
+- 🎪 **Vue 3 优先**: 基于 Vue 3 Composition API, 同时支持 Vue 2
 - 🎯 **TypeScript**: 完整的类型定义和类型推导
-- 🚀 **开箱即用**: 丰富的组件类型，开箱即用
+- 🚀 **开箱即用**: 丰富的组件类型, 开箱即用
 - 📱 **响应式**: 支持响应式表单配置和数据绑定
 
 ## 📦 安装
@@ -22,7 +22,7 @@
 <!-- ### 核心模块
 
 ```bash
-# 纯逻辑实现，无 UI 依赖
+# 纯逻辑实现, 无 UI 依赖
 pnpm add @xiaohaih/json-form-core
 ```
 
@@ -43,7 +43,7 @@ pnpm add @xiaohaih/json-form-vant
 
 ### 设计理念
 
-json-form 采用 **分层架构设计**，将表单逻辑与 UI 渲染完全解耦：
+json-form 采用 **分层架构设计**, 将表单逻辑与 UI 渲染完全解耦:
 
 ```
 ┌─────────────────────────────────────┐
@@ -210,7 +210,7 @@ pnpm --filter="@xiaohaih/json-form-core" test
 
 ## 🤝 贡献
 
-我们欢迎各种形式的贡献！
+我们欢迎各种形式的贡献!
 
 ### 贡献方式
 
@@ -233,9 +233,9 @@ MIT License - 详见 [LICENSE](LICENSE) 文件
 
 ## 🙏 致谢
 
-感谢所有贡献者和用户对 json-form 项目的支持！
+感谢所有贡献者和用户对 json-form 项目的支持!
 
-特别感谢：
+特别感谢:
 
 - [Vue.js](https://vuejs.org/) - 渐进式 JavaScript 框架
 - [ElementPlus](https://element-plus.org/) - Vue3 组件库

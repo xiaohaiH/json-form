@@ -28,7 +28,7 @@ import { customRenderEmitsPrivate as emits, customRenderPropsPrivate as props } 
 /**
  * @file 自定义渲染组件
  *
- * 提供灵活的自定义渲染能力，允许开发者完全控制内容的渲染
+ * 提供灵活的自定义渲染能力, 允许开发者完全控制内容的渲染
  * 可以选择是否包装在表单项容器中
  * 通过render函数接收完全自定义的内容
  */

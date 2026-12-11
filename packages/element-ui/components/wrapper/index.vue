@@ -1,6 +1,6 @@
 <template>
     <!-- eslint-disable vue/no-deprecated-dollar-listeners-api vue/no-v-for-template-key-on-child -->
-    <!-- 表单容器组件，绑定属性和事件监听 -->
+    <!-- 表单容器组件, 绑定属性和事件监听 -->
     <HGroup v-bind="$attrs" ref="groupRef" :disabled="disabled" :config="config || datum" :model="query" :query="query" :get-form-ref="getFormRef" :tag="ElForm" v-on="$listeners">
         <template v-if="$slots.prepend" #prepend>
             <slot name="prepend" v-bind="slotProps" />
@@ -33,7 +33,7 @@ import { formEmitsPrivate as emits, formPropsPrivate as props } from './types';
 
 /**
  * 表单容器组件
- * 用于包装和管理表单项的主组件，提供表单验证、搜索、重置等功能
+ * 用于包装和管理表单项的主组件, 提供表单验证、搜索、重置等功能
  */
 export default defineComponent({
     name: 'HForm',
@@ -88,7 +88,7 @@ export default defineComponent({
         function getFormRef() {
             return formRef.value;
         }
-        // 插槽属性，提供给子组件访问props和wrapper实例
+        // 插槽属性, 提供给子组件访问props和wrapper实例
         const slotProps = computed(() => ({ props, wrapper }));
 
         return {

@@ -55,7 +55,7 @@ export const radioEmitsPrivate = radioEmitsGeneric();
 export const radioEmits = {
     ...elRadioEmits,
     ...radioEmitsPrivate,
-}
+};
 export type RadioEmits<T> = ReturnType<typeof radioEmitsGeneric<T>>;
 
 export interface RadioSlots extends CommonSlots<Record<string, any>> {

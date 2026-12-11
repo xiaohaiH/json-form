@@ -26,7 +26,7 @@ const elColorPickerEmits = {
 
 /**
  * 颜色选择器属性生成函数 - 通用版本
- * 支持泛型配置，用于支持不同数据类型的颜色选择器
+ * 支持泛型配置, 用于支持不同数据类型的颜色选择器
  * @returns 颜色选择器属性配置对象
  */
 export function colorPickerPropsGeneric<Query extends Record<string, any>, OptionQuery extends Record<string, any>>() {
@@ -60,7 +60,7 @@ export interface ColorPickerSlotOption<Query extends Record<string, any>, Option
 /** 组件属性配置 - 私有 */
 export const colorPickerPropsPrivate = colorPickerPropsGeneric();
 
-/** 组件属性配置 - 外部调用（包含事件映射） */
+/** 组件属性配置 - 外部调用(包含事件映射) */
 export const colorPickerProps = emits2props({
     ...elColorPickerProps,
     ...colorPickerPropsPrivate,

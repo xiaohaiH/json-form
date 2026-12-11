@@ -48,7 +48,7 @@ export const colorPickerEmitsPrivate = colorPickerEmitsGeneric();
 export const colorPickerEmits = {
     ...elColorPickerEmits,
     ...colorPickerEmitsPrivate,
-}
+};
 export type ColorPickerEmits<T> = ReturnType<typeof colorPickerEmitsGeneric<T>>;
 
 export interface ColorPickerSlots extends CommonSlots<Record<string, any>> {
