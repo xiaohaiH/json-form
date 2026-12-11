@@ -1,5 +1,4 @@
 import { resolve } from 'node:path';
-import terser from '@rollup/plugin-terser';
 import dts from 'unplugin-dts/vite';
 import type { PluginOption } from 'vite';
 import { defineConfig, version } from 'vite';
@@ -11,14 +10,8 @@ const external = ['vue', 'vue-demi', 'element-ui'];
 const globals = { 'vue': 'Vue', 'vue-demi': 'VueDemi', 'element-ui': 'ELEMENT' };
 const pkg = pkgJson.publishConfig || pkgJson;
 
-/**
- * 添加或删除名称中的 min
- * @param {string} name
- * @param {boolean} flag
- */
-function retainMinSuffix(name: string, flag: boolean) {
-    const _name = name.replace(/^dist\//, '').replace(/min/, '');
-    return flag ? _name.replace(/\.(m?)[j|t]s$/, '.min.$1js') : _name.replace(/\.(m?)ts$/, '.$1js');
+function outputFileName(name: string) {
+    return name.replace(/^dist\//, '');
 }
 
 /**
@@ -27,12 +20,27 @@ function retainMinSuffix(name: string, flag: boolean) {
 // https://vitejs.dev/config/
 export default defineConfig({
     plugins: [
-        createVuePlugin({
-            jsx: true,
-        }),
+        {
+            ...createVuePlugin({
+                jsx: true,
+            }),
+            // fix: vite8.x 采用 oxc, 弃用了 esbuild
+            config() {
+                return {
+                    oxc: {
+                        include: /\.ts$/,
+                        exclude: /\.(tsx|jsx)$/,
+                    },
+                };
+            },
+        },
         dts({
             tsconfigPath: './tsconfig.app.json',
             aliasesExclude: ['vue-demi'],
+            // compilerOptions: {
+            //     // fix: TS2883: The inferred type of '__VLS_export' cannot be named without a reference to 'LooseRequired' from '.pnpm/@vue+shared@3.5.26/node_modules/@vue/shared'.
+            //     // external: ['@vue/shared'],
+            // },
             // rollupTypes: true,
         }),
         // ViteInspect({ build: true, outputDir: '.vite-inspect' }),
@@ -40,6 +48,10 @@ export default defineConfig({
     optimizeDeps: {
         exclude: ['vue-demi'],
     },
+    // resolve: {
+    //     // fix: TS2883: The inferred type of '__VLS_export' cannot be named without a reference to 'LooseRequired' from '.pnpm/@vue+shared@3.5.26/node_modules/@vue/shared'.
+    //     // preserveSymlinks: false,
+    // },
     build: {
         lib: {
             entry: resolve(__dirname, './src/index.ts'),
@@ -47,31 +59,23 @@ export default defineConfig({
             fileName: 'index',
         },
         outDir: 'dist',
-        sourcemap: true,
-        minify: false,
         rolldownOptions: {
             external,
             output: [
-                { entryFileNames: retainMinSuffix(pkg.module, false), format: 'es' },
                 {
-                    entryFileNames: retainMinSuffix(pkg.module, true),
-                    format: 'es',
-                    plugins: [terser({ format: { comments: false } })],
+                    entryFileNames: outputFileName(pkg.module),
+                    format: 'esm',
                 },
-                { entryFileNames: retainMinSuffix(pkg.main, false), format: 'cjs', exports: 'named' },
                 {
-                    entryFileNames: retainMinSuffix(pkg.main, true),
+                    entryFileNames: outputFileName(pkg.main),
                     format: 'cjs',
                     exports: 'named',
-                    plugins: [terser({ format: { comments: false } })],
                 },
-                { entryFileNames: retainMinSuffix(pkg.unpkg, false), format: 'umd', name: 'JSONForm', globals },
                 {
-                    entryFileNames: retainMinSuffix(pkg.unpkg, true),
+                    entryFileNames: outputFileName(pkg.unpkg),
                     format: 'umd',
                     name: 'JSONForm',
                     globals,
-                    plugins: [terser({ format: { comments: false } })],
                 },
             ],
         },

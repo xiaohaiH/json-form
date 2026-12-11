@@ -22,8 +22,8 @@
         "noImplicitAny": true,
         "noUnusedLocals": false,
         "noUnusedParameters": false,
-        /* 不解析符号链接的真实路径. */
-        "preserveSymlinks": true,
+        /* 解析符号链接的真实路径. */
+        "preserveSymlinks": false,
         "noUncheckedSideEffectImports": true
     },
     "include": [

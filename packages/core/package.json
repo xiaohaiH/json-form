@@ -21,7 +21,7 @@
     "jsdelivr": "dist/index.umd.js",
     "types": "index.ts",
     "scripts": {
-        "build": "vue-tsc && node ./scripts/generate-version.mjs && tsdown",
+        "build": "vue-tsc && node ./scripts/index.mjs && tsdown",
         "test": "vitest"
     },
     "peerDependencies": {

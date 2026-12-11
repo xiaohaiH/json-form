@@ -1,0 +1,27 @@
+{
+    "runtime": [
+        "computed",
+        "getCurrentInstance",
+        "inject",
+        "nextTick",
+        "onBeforeUnmount",
+        "onMounted",
+        "provide",
+        "reactive",
+        "ref",
+        "toRaw",
+        "toRef",
+        "unref",
+        "version",
+        "watch"
+    ],
+    "types": [
+        "ExtractPropTypes",
+        "PropType",
+        "Ref",
+        "UnwrapRef",
+        "VNode",
+        "WatchOptions",
+        "getCurrentInstance"
+    ]
+}

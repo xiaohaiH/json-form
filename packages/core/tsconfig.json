@@ -22,8 +22,8 @@
         "noUnusedLocals": false,
         "noUnusedParameters": false,
         "noEmit": true,
-        /* 不解析符号链接的真实路径. */
-        "preserveSymlinks": true,
+        /* 解析符号链接的真实路径. */
+        "preserveSymlinks": false,
         "skipLibCheck": true,
         "noUncheckedSideEffectImports": true
     },

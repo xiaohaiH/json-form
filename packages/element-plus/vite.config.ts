@@ -1,25 +1,19 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import terser from '@rollup/plugin-terser';
 import vue from '@vitejs/plugin-vue';
 import vueJsx from '@vitejs/plugin-vue-jsx';
 import dts from 'unplugin-dts/vite';
 import type { UserConfig } from 'vite';
 import { defineConfig } from 'vite';
+import { vueDemi3 } from '../core/plugins/vue-demi3/index';
 import pkgJson from './package.json';
 
 const external = ['vue', 'element-plus'];
 const globals = { 'vue': 'Vue', 'element-plus': 'ElementPlus' };
 const pkg = pkgJson.publishConfig || pkgJson;
 
-/**
- * 添加或删除名称中的 min
- * @param {string} name
- * @param {boolean} flag
- */
-function retainMinSuffix(name: string, flag: boolean) {
-    const _name = name.replace(/^dist\//, '').replace(/min/, '');
-    return flag ? _name.replace(/\.(m?)[j|t]s$/, '.min.$1js') : _name.replace(/\.(m?)ts$/, '.$1js');
+function outputFileName(name: string) {
+    return name.replace(/^dist\//, '');
 }
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
@@ -34,10 +28,15 @@ export default defineConfig((env) => {
             'process.env.NODE_ENV': env.command === 'build' ? JSON.stringify('production') : JSON.stringify('development'),
         },
         plugins: [
+            vueDemi3(),
             vue(),
             vueJsx(),
             dts({
                 tsconfigPath: './tsconfig.app.json',
+                // compilerOptions: {
+                //     // fix: TS2883: The inferred type of '__VLS_export' cannot be named without a reference to 'LooseRequired' from '.pnpm/@vue+shared@3.5.26/node_modules/@vue/shared'.
+                //     // external: ['@vue/shared'],
+                // },
                 // insertTypesEntry: true,
                 // rollupTypes: true,
             }),
@@ -46,9 +45,8 @@ export default defineConfig((env) => {
             exclude: ['vue-demi'],
         },
         // resolve: {
-        //     alias: {
-        //         'element-plus': fileURLToPath(new URL('./node_modules/element-plus/es/packages/element-plus', import.meta.url)),
-        //     },
+        //     // fix: TS2883: The inferred type of '__VLS_export' cannot be named without a reference to 'LooseRequired' from '.pnpm/@vue+shared@3.5.26/node_modules/@vue/shared'.
+        //     // preserveSymlinks: false,
         // },
         build: {
             lib: {
@@ -57,31 +55,23 @@ export default defineConfig((env) => {
                 fileName: 'index',
             },
             outDir: 'dist',
-            sourcemap: true,
-            minify: false,
             rolldownOptions: {
                 external,
                 output: [
-                    { entryFileNames: retainMinSuffix(pkg.module, false), format: 'es' },
                     {
-                        entryFileNames: retainMinSuffix(pkg.module, true),
-                        format: 'es',
-                        plugins: [terser({ format: { comments: false } })],
+                        entryFileNames: outputFileName(pkg.module),
+                        format: 'esm',
                     },
-                    { entryFileNames: retainMinSuffix(pkg.main, false), format: 'cjs', exports: 'named' },
                     {
-                        entryFileNames: retainMinSuffix(pkg.main, true),
+                        entryFileNames: outputFileName(pkg.main),
                         format: 'cjs',
                         exports: 'named',
-                        plugins: [terser({ format: { comments: false } })],
                     },
-                    { entryFileNames: retainMinSuffix(pkg.unpkg, false), format: 'umd', name: 'JSONForm', globals },
                     {
-                        entryFileNames: retainMinSuffix(pkg.unpkg, true),
+                        entryFileNames: outputFileName(pkg.unpkg),
                         format: 'umd',
                         name: 'JSONForm',
                         globals,
-                        plugins: [terser({ format: { comments: false } })],
                     },
                 ],
             },

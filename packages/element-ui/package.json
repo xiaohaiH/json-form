@@ -50,7 +50,6 @@
     },
     "devDependencies": {
         "@docsearch/js": "^4.6.3",
-        "@rollup/plugin-terser": "^1.0.0",
         "@vue/language-core": "^3.3.1",
         "element-ui": "^2.15.14",
         "tsdown": "^0.22.0",
