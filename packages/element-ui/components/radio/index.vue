@@ -1,5 +1,5 @@
 <template>
-    <!-- eslint-disable vue/no-deprecated-dollar-listeners-api vue/no-v-for-template-key-on-child -->
+    <!-- eslint-disable vue/no-deprecated-dollar-listeners-api vue/no-v-for-template-key-on-child vue/no-deprecated-v-on-native-modifier -->
     <ElFormItem
         v-if="!hide"
         :class="`json-form-item json-form-item--radio json-form-item--${field} json-form-item--${!!slots.postfix}`"

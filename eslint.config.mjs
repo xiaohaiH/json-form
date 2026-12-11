@@ -12,15 +12,15 @@ export default antfu(
         },
         // 'unocss': { strict: true },
         'typescript': { tsconfigPath: 'tsconfig.app.json' },
-        // Enable the ESlint flat config support
-        // (remove this if your ESLint extension above v3.0.5)
+        // 启用 ESLint 扁平配置支持
+        // ESLint 扩展高于 v3.0.5 时可移除此配置
         // "eslint.experimental.useFlatConfig": true,
 
-        // Disable the default formatter, use eslint instead
+        // 禁用默认格式化工具, 改用 ESLint
         'prettier.enable': false,
         'editor.formatOnSave': false,
 
-        // Auto fix
+        // 自动修复
         'editor.codeActionsOnSave': {
             'source.fixAll.eslint': 'explicit',
             'source.organizeImports': 'never',
@@ -131,8 +131,19 @@ export default antfu(
             }],
             /** 允许类型中使用空对象(eg: null as unknown as {}) */
             'ts/no-empty-object-type': ['off'],
+            // 强制统一使用 LF 作为换行符(unix)
+            'linebreak-style': ['error', 'unix'],
         },
-        'ignores': ['.github/**/*.yml'],
+        'ignores': [
+            '.github/**/*.yml',
+            // '**/*.md',
+            // '**/docs/**',
+            '.cline/**',
+            '.codex/**',
+            '.history/**',
+            '.agents/**',
+            'pnpm-workspace.yaml',
+        ],
     },
     // {
     //     files: ['src/**/*.ts', 'scripts/**/*.ts', '*.ts', 'src/**/*.tsx', 'scripts/**/*.tsx', '*.tsx'],
@@ -151,6 +162,13 @@ export default antfu(
         rules: {
             /** jsonc 尾随逗号会应用到 json 文件中, 忽视项目中的 json */
             'jsonc/comma-dangle': ['error', 'never'],
+        },
+    },
+    {
+        files: ['**/*.md/**/*.vue'],
+        rules: {
+            /** 文档示例允许保留未使用的插槽参数, 用于展示 API */
+            'vue/no-unused-vars': 'off',
         },
     },
 );

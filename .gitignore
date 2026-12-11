@@ -19,6 +19,13 @@ yarn-error.log*
 # 忽视 vitepress 的缓存信息
 /**/.vitepress/cache
 /**/.vitepress/dist
+/**/.vitepress/.temp
+
+# Local pnpm store created when the configured registry is unavailable
+/.pnpm-store/
+
+# 一次性验证脚本与产物, 不纳入提交
+/.tmp/verification/
 
 # Editor directories and files
 .svn/*
@@ -33,4 +40,3 @@ yarn-error.log*
 *.njsproj
 *.sln
 *.sw?
-
