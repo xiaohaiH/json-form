@@ -33,7 +33,7 @@
         "build": "node ./scripts/generate-version.mjs && vite build",
         "build:dts": "tsdown",
         "postinstall": "node -e \"try{require('./scripts/postinstall.cjs')}catch(e){}\"",
-        "test": "echo \"Error: no test specified\" && exit 1",
+        "test": "vitest run tests",
         "docs:dev": "vitepress dev docs",
         "docs:build": "vitepress build docs",
         "docs:preview": "vitepress preview docs"
@@ -59,6 +59,7 @@
         "vant": "^4.9.24",
         "vite": "^8.0.13",
         "vitepress": "2.0.0-alpha.12",
+        "vitest": "^5.0.0-beta.3",
         "vue": "^3.5.13",
         "vue-component-type-helpers": "^3.3.1",
         "vue-tsc": "^3.3.1"

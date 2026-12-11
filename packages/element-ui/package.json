@@ -32,7 +32,7 @@
     "scripts": {
         "build": "node ./scripts/generate-version.mjs && vite build",
         "build:dts": "tsdown",
-        "test": "echo \"Error: no test specified\" && exit 1"
+        "test": "vitest run tests"
     },
     "peerDependencies": {
         "@vue/composition-api": "^1.0.0-rc.1",
@@ -58,6 +58,7 @@
         "vite-plugin-inspect": "^11.0.1",
         "vite-plugin-vue2": "^2.0.3",
         "vitepress": "2.0.0-alpha.12",
+        "vitest": "^5.0.0-beta.3",
         "vue": "^2.7.16",
         "vue-component-type-helpers": "^3.3.1",
         "vue-template-compiler": "2.7.16",
