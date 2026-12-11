@@ -1,73 +1,78 @@
 # Slider 滑块
 
-`Slider` 组件是一个基于 `ElementPlus` 滑块的封装组件, 用于数值范围的选择.
+`Slider` 组件是一个基于 Element Plus 滑块的封装组件, 用于数值范围的选择
+
+## 适用场景
+
+用于通过拖动快速选择连续数值或数值范围, 例如音量、价格区间和评分阈值; 需要精确手动输入时使用 [InputNumber](./input-number.md)
+
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import ChoiceControlsSource from '../../vue-components/examples/choice-controls.vue?raw';
+</script>
 
 ## 基本用法
 
-```tsx
+字段由 [HForm](../guide/form.md) 渲染; 下方示例可直接编辑和运行
+
+<SfcPlayground :source="ChoiceControlsSource" anchor-id="slider-sfc-source" />
+
+::: details 基础配置片段
+
+```ts
 import { defineOption } from '@xiaohaih/json-form-plus';
 
-defineOption({
-    volume: {
+defineOption([
+    {
+        field: 'volume',
         t: 'slider',
         label: '音量',
     },
-});
+]);
 ```
+
+:::
 
 ## Props
 
-支持 [共享 Props](../shares/share-props.md) 和 [ElSlider 自带的 Props](https://element-plus.org/zh-CN/component/slider.html#%E5%B1%9E%E6%80%A7)
+支持 [通用字段属性](../shares/share-props.md) 和 [ElSlider 自带的 Props](https://element-plus.org/zh-CN/component/slider.html#%E5%B1%9E%E6%80%A7)
 
 ## 插槽
 
 - 插槽项请参考 [`ElSlider.slots`](https://element-plus.org/zh-CN/component/slider.html#api)
 
-- 插槽实际的 `Props` 等于**插槽自带的 `Props` + `SlotProps`**
+通过 `itemSlots` 透传 Element Plus 控件的插槽; 回调参数包含控件原有参数和 `props`、`plain`; 字段级 `slots` 与参数用法见 [通用字段插槽](../shares/share-slots.md)
 
-::: details SlotProps 声明如下
+## 进阶示例
 
-<<< ../declaration.ts#slotProps
-
----
-
-<<< ../declaration.ts#plain
-:::
-
-## 示例
-
-<script setup>
-import Iframe from '../../vue-components/iframe.vue';
-</script>
+以下片段可用于替换完整示例中的 `config`; 使用 `defineOption` 前需从 `@xiaohaih/json-form-plus` 导入
 
 ### 基础滑块 + 范围滑块
 
-```tsx
-defineOption({
-    progress: {
+```ts
+defineOption([
+    {
+        field: 'progress',
         t: 'slider',
         label: '进度',
         defaultValue: 50,
     },
-    range: {
+    {
+        field: 'range',
         t: 'slider',
         label: '范围',
         range: true,
         initialValue: [10, 30]
     },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7545043868123660326)
-
-<Iframe src="https://code.juejin.cn/pen/7545043868123660326" />
-:::
 
 ### 带标记 + 自定义步长 + 垂直滑块
 
-```tsx
-defineOption({
-    level: {
+```ts
+defineOption([
+    {
+        field: 'level',
         t: 'slider',
         label: '等级',
         marks: {
@@ -77,36 +82,31 @@ defineOption({
             100: '100°C',
         },
     },
-    precision: {
+    {
+        field: 'precision',
         t: 'slider',
         label: '精度',
         step: 0.1,
         min: 0,
         max: 1,
     },
-    height: {
+    {
+        field: 'height',
         t: 'slider',
         label: '高度',
         vertical: true,
         height: '200px',
     },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7545044171657052169)
-
-<Iframe src="https://code.juejin.cn/pen/7545044171657052169" />
-:::
 
 ## 注意事项
 
 1. 支持 `ElFormItem` 组件所有的 `Props`
 2. 支持 `ElSlider` 组件所有的 `Props`
 
-::: info tips: 当 `ElFormItem` 组件与 `ElSlider` 组件的 `Props` 冲突时
+## 相关文档
 
-- 可通过 `formItemProps` 将属性传递给 `ElFormItem`
-
-- 可通过 `staticProps` 将属性传递给 `ElSlider`
-
-:::
+- [HForm](../guide/form.md): 表单数据、校验和提交
+- [通用字段属性](../shares/share-props.md): 字段配置、联动与 `contentProps`
+- [通用字段插槽](../shares/share-slots.md): 字段扩展与插槽参数

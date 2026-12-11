@@ -1,32 +1,50 @@
 # Upload 上传组件
 
-`Upload` 组件是一个基于 `ElementPlus` 上传组件的封装组件, 提供了文件上传功能和增强配置.
+`Upload` 组件是一个基于 Element Plus 上传组件的封装组件, 提供了文件上传功能和增强配置
+
+## 适用场景
+
+用于上传附件、头像和图片等文件, 并将文件列表同步为字段值; 只需输入 URL 或文件标识时使用普通 [Input](./input.md) 即可
+
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import UploadAndRenderSource from '../../vue-components/examples/upload-and-render.vue?raw';
+</script>
 
 ## 基本用法
 
-```tsx
+字段由 [HForm](../guide/form.md) 渲染; 下方示例可直接编辑和运行
+
+<SfcPlayground :source="UploadAndRenderSource" anchor-id="upload-sfc-source" />
+
+::: details 基础配置片段
+
+```ts
 import { defineOption } from '@xiaohaih/json-form-plus';
 
-defineOption({
-    avatar: {
+defineOption([
+    {
+        field: 'avatar',
         t: 'upload',
         label: '头像',
         action: '/api/upload',
         accept: 'image/*',
     },
-});
+]);
 ```
+
+:::
 
 ## Props
 
-除了 [共享 Props](../shares/share-props.md) 和 [ElUpload 自带的 Props](https://element-plus.org/zh-CN/component/upload.html#%E5%B1%9E%E6%80%A7) 外, `Upload` 组件还支持以下特定属性:
+除了 [通用字段属性](../shares/share-props.md) 和 [ElUpload 自带的 Props](https://element-plus.org/zh-CN/component/upload.html#%E5%B1%9E%E6%80%A7) 外, `Upload` 组件还支持以下特定属性:
 
 ### httpRequest
 
 - 类型: `(option: UploadRequestOptions) => Promise<unknown> | XMLHttpRequest | void`
 - 默认: `-`
 
-重声明该字段并做优化, 内部处理 success 和 promise 结果只执行一次
+自定义文件上传请求; 支持调用 `onSuccess`、`onError` 回调或返回 Promise, 同一次请求只处理一次完成结果, 避免回调与 Promise 同时触发时重复处理
 
 ### beforeUpload
 
@@ -70,6 +88,13 @@ defineOption({
 
 上传相同文件时的提示语
 
+### onExceedToast
+
+- 类型: `(files: File[], override?: boolean) => void`
+- 默认: 显示"文件数量超过限制"的错误提示
+
+未传入 Element Plus 的 `onExceed` 且文件超过 `limit` 时调用; 启用 `override` 时, 第二个参数为 `true`, 表示组件将尝试覆盖现有文件
+
 ### override
 
 - 类型: `boolean`
@@ -81,52 +106,47 @@ defineOption({
 
 - 插槽项请参考 [`ElUpload.slots`](https://element-plus.org/zh-CN/component/upload.html#%E6%8F%92%E6%A7%BD)
 
-- 插槽实际的 `Props` 等于**插槽自带的 `Props` + `SlotProps`**
+通过 `itemSlots` 透传 Element Plus 控件的插槽; 回调参数包含控件原有参数和 `props`、`plain`; 字段级 `slots` 与参数用法见 [通用字段插槽](../shares/share-slots.md)
 
 ::: details 插槽示例
 
-```tsx
-defineOption({
-    avatar: {
+```ts
+import { defineOption } from '@xiaohaih/json-form-plus';
+import { h } from 'vue';
+
+defineOption([
+    {
+        field: 'avatar',
         t: 'upload',
         label: '头像',
         itemSlots: {
-            default: () => h('div', '点我上传'),
-            tip: () => h('div', '只能上传图片啊~~~'),
+            default: () => h('div', '选择文件'),
+            tip: () => h('div', '仅支持上传图片'),
         },
     },
-});
+]);
 ```
 
 :::
 
-::: details SlotProps 声明如下
+## 进阶示例
 
-<<< ../declaration.ts#slotProps
-
----
-
-<<< ../declaration.ts#plain
-:::
-
-## 示例
-
-<script setup>
-import Iframe from '../../vue-components/iframe.vue';
-</script>
+以下片段可用于替换完整示例中的 `config`; 使用 `defineOption` 前需从 `@xiaohaih/json-form-plus` 导入; 使用 `h` 时从 `vue` 导入; `/api/upload` 等地址需替换为实际上传接口
 
 ### 基础文件上传 + 图片上传
 
-```tsx
-defineOption({
-    file: {
+```ts
+defineOption([
+    {
+        field: 'file',
         t: 'upload',
         label: '文件',
         action: '/api/upload',
         accept: '.pdf,.doc,.docx',
         limit: 5,
     },
-    image: {
+    {
+        field: 'image',
         t: 'upload',
         label: '图片',
         action: '/api/upload/image',
@@ -135,19 +155,15 @@ defineOption({
         limit: 1,
         fileMaxSize: 2 * 1024 * 1024 // 2MB
     },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7545056561777868800)
-
-<Iframe src="https://code.juejin.cn/pen/7545056561777868800" />
-:::
 
 ### 自定义上传 + 拖拽上传
 
-```tsx
-defineOption({
-    document: {
+```ts
+defineOption([
+    {
+        field: 'document',
         t: 'upload',
         label: '文档',
         async httpRequest(options) {
@@ -168,7 +184,8 @@ defineOption({
             }
         },
     },
-    files: {
+    {
+        field: 'files',
         t: 'upload',
         label: '文件',
         action: '/api/upload',
@@ -176,16 +193,11 @@ defineOption({
         multiple: true,
         buttonText: '点击或拖拽文件到此处上传',
         itemSlots: {
-            default: () => h('div', { style: { margin: '0 40px', fontSize: '30px' } }, '+'),
+            default: () => h('div', { class: 'mx-10 text-30px' }, '+'),
         },
     },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7545059268018815014)
-
-<Iframe src="https://code.juejin.cn/pen/7545059268018815014" />
-:::
 
 ## 注意事项
 
@@ -194,10 +206,8 @@ defineOption({
 3. 可以通过 `fileMaxSize` 设置文件大小限制
 4. 通过 `limit` 属性限制上传文件数量
 
-::: info tips: 当 `ElFormItem` 组件与 `ElUpload` 组件的 `Props` 冲突时
+## 相关文档
 
-- 可通过 `formItemProps` 将属性传递给 `ElFormItem`
-
-- 可通过 `staticProps` 将属性传递给 `ElUpload`
-
-:::
+- [HForm](../guide/form.md): 表单数据、校验和提交
+- [通用字段属性](../shares/share-props.md): 字段配置、联动与 `contentProps`
+- [通用字段插槽](../shares/share-slots.md): 字段扩展与插槽参数

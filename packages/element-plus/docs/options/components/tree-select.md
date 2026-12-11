@@ -1,14 +1,30 @@
 # TreeSelect 树形下拉框
 
-`TreeSelect` 组件是一个基于 `ElementPlus` 树形下拉框的封装组件, 支持树形数据的选择.
+`TreeSelect` 组件是一个基于 Element Plus 树形下拉框的封装组件, 支持树形数据的选择
+
+## 适用场景
+
+用于在树中搜索、展开并选择节点, 例如组织架构或权限目录; 只需按路径逐级选择时, [Cascader](./cascader.md) 的交互更直接
+
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import SelectionControlsSource from '../../vue-components/examples/selection-controls.vue?raw';
+</script>
 
 ## 基本用法
 
-```tsx
+字段由 [HForm](../guide/form.md) 渲染; 下方示例可直接编辑和运行
+
+<SfcPlayground :source="SelectionControlsSource" anchor-id="tree-select-sfc-source" />
+
+::: details 基础配置片段
+
+```ts
 import { defineOption } from '@xiaohaih/json-form-plus';
 
-defineOption({
-    category: {
+defineOption([
+    {
+        field: 'category',
         t: 'tree-select',
         label: '分类',
         options: [
@@ -22,12 +38,14 @@ defineOption({
             },
         ],
     },
-});
+]);
 ```
+
+:::
 
 ## Props
 
-除了 [共享 Props](../shares/share-props.md) 和 [ElTreeSelect 自带的 Props](https://element-plus.org/zh-CN/component/tree-select.html#attributes) 外, `TreeSelect` 组件还支持以下特定属性:
+除了 [通用字段属性](../shares/share-props.md) 和 [ElTreeSelect 自带的 Props](https://element-plus.org/zh-CN/component/tree-select.html#attributes) 外, `TreeSelect` 组件还支持以下特定属性:
 
 ### filterable
 
@@ -47,13 +65,17 @@ defineOption({
 
 - 插槽项请参考 [`ElTree.slots`](https://element-plus.org/zh-CN/component/tree.html#%E6%8F%92%E6%A7%BD) 和 [`ElSelect.slots`](https://element-plus.org/zh-CN/component/select.html#select-slots)
 
-- 插槽实际的 `Props` 等于**插槽自带的 `Props` + `SlotProps`**
+通过 `itemSlots` 透传 Element Plus 控件的插槽; 回调参数包含控件原有参数和 `props`、`plain`; 字段级 `slots` 与参数用法见 [通用字段插槽](../shares/share-slots.md)
 
 ::: details 插槽示例
 
-```tsx
-defineOption({
-    department: {
+```ts
+import { defineOption } from '@xiaohaih/json-form-plus';
+import { h } from 'vue';
+
+defineOption([
+    {
+        field: 'department',
         t: 'tree-select',
         label: '部门',
         options: [
@@ -81,34 +103,24 @@ defineOption({
             },
         ],
         itemSlots: {
-            header: () => h('div', 'please...')
+            header: () => h('div', '请选择部门')
         },
     },
-});
+]);
 ```
 
 :::
 
-::: details SlotProps 声明如下
+## 进阶示例
 
-<<< ../declaration.ts#slotProps
-
----
-
-<<< ../declaration.ts#plain
-:::
-
-## 示例
-
-<script setup>
-import Iframe from '../../vue-components/iframe.vue';
-</script>
+以下片段可用于替换完整示例中的 `config`; 使用 `defineOption` 前需从 `@xiaohaih/json-form-plus` 导入
 
 ### 基础树形选择 + 多选模式
 
-```tsx
-defineOption({
-    department: {
+```ts
+defineOption([
+    {
+        field: 'department',
         t: 'tree-select',
         label: '部门',
         options: [
@@ -136,7 +148,8 @@ defineOption({
             },
         ],
     },
-    permissions: {
+    {
+        field: 'permissions',
         t: 'tree-select',
         label: '权限',
         multiple: true,
@@ -153,55 +166,53 @@ defineOption({
             },
         ],
     },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7545052802381578292)
-
-<Iframe src="https://code.juejin.cn/pen/7545052802381578292" />
-:::
 
 ### 自定义搜索 + 搜索远程数据
 
-```tsx
-defineOption({
-    category: {
+`fetchOrganization` 为需自行实现的业务请求函数; 以下泛型表示返回数据类型, 函数应返回 `Promise<T>`; 节点包含 `label` 和 `value`, 子节点通过 `children` 递归描述
+
+```ts
+interface OrganizationOption {
+    label: string;
+    value: string;
+    children?: OrganizationOption[];
+}
+
+defineOption([
+    {
+        field: 'category',
         t: 'tree-select',
         label: '不区分大小写',
         filterNodeMethod: (value, data) => data.value.toLowerCase().includes(value.toLowerCase()),
         async getOptions(callback, query) {
-            const org = await fetchOrganization();
+            const org = await fetchOrganization<OrganizationOption[]>();
             callback(org);
         },
     },
-    organization: {
+    {
+        field: 'organization',
         t: 'tree-select',
         label: '组织架构',
         remote: true,
         async getOptions(callback, query, { filterValue }) {
             if (!filterValue) return callback([]);
-            const org = await fetchOrganization(filterValue);
+            const org = await fetchOrganization<OrganizationOption[]>(filterValue);
             callback(org);
         },
     },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7545054186598039603)
-
-<Iframe src="https://code.juejin.cn/pen/7545054186598039603" />
-:::
 
 ## 注意事项
 
 1. 支持 `ElFormItem` 组件所有的 `Props`
 2. 支持 `ElTree` 和 `ElSelect` 组件所有的 `Props`
-3. 自定义过滤(`filterNodeMethod`)和远程搜索(`remote` 需要设为 `true`)请参考 [自定义搜索 + 搜索远程数据](#自定义搜索_+_搜索远程数据)
+3. 自定义过滤(`filterNodeMethod`)和远程搜索(`remote` 需要设为 `true`)请参考 [自定义搜索 + 搜索远程数据](#自定义搜索-搜索远程数据)
 
-::: info tips: 当 `ElFormItem` 组件与 `ElTreeSelect` 组件的 `Props` 冲突时
+## 相关文档
 
-- 可通过 `formItemProps` 将属性传递给 `ElFormItem`
-
-- 可通过 `staticProps` 将属性传递给 `ElTreeSelect`
-
-:::
+- [HForm](../guide/form.md): 表单数据、校验和提交
+- [通用字段属性](../shares/share-props.md): 字段配置、联动与 `contentProps`
+- [通用字段插槽](../shares/share-slots.md): 字段扩展与插槽参数

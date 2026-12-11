@@ -1,14 +1,30 @@
 # Cascader 级联选择器
 
-`Cascader` 组件是一个基于 `ElementPlus` 级联选择器的封装组件, 支持多级数据的选择.
+`Cascader` 组件是一个基于 Element Plus 级联选择器的封装组件, 支持多级数据的选择
+
+## 适用场景
+
+用于按路径逐级选择省市、部门等层级数据; 需要直接浏览树节点或同时展示父子节点时, 优先使用 [TreeSelect](./tree-select.md); 开始前请先了解 [HForm](../guide/form.md) 与 [通用字段属性](../shares/share-props.md)
+
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import SelectionControlsSource from '../../vue-components/examples/selection-controls.vue?raw';
+</script>
 
 ## 基本用法
 
-```tsx
+字段由 [HForm](../guide/form.md) 渲染; 下方示例可直接编辑和运行
+
+<SfcPlayground :source="SelectionControlsSource" anchor-id="cascader-sfc-source" />
+
+::: details 基础配置片段
+
+```ts
 import { defineOption } from '@xiaohaih/json-form-plus';
 
-defineOption({
-    region: {
+defineOption([
+    {
+        field: 'region',
         t: 'cascader',
         label: '地区',
         options: [
@@ -24,12 +40,14 @@ defineOption({
             },
         ],
     },
-});
+]);
 ```
+
+:::
 
 ## Props
 
-除了 [共享 Props](../shares/share-props.md) 和 [ElCascader 自带的 Props](https://element-plus.org/zh-CN/component/cascader.html#cascader-attributes) 外, `Cascader` 组件还支持以下特定属性:
+除了 [通用字段属性](../shares/share-props.md) 和 [ElCascader 自带的 Props](https://element-plus.org/zh-CN/component/cascader.html#cascader-attributes) 外, `Cascader` 组件还支持以下特定属性:
 
 ### filterable
 
@@ -49,46 +67,40 @@ defineOption({
 
 - 插槽项请参考 [`ElCascader.slots`](https://element-plus.org/zh-CN/component/cascader.html#cascader-slots)
 
-- 插槽实际的 `Props` 等于**插槽自带的 `Props` + `SlotProps`**
+通过 `itemSlots` 透传 Element Plus 控件的插槽; 回调参数包含控件原有参数和 `props`、`plain`; 字段级 `slots` 与参数用法见 [通用字段插槽](../shares/share-slots.md)
 
 ::: details 插槽示例
 
-```tsx
-defineOption({
-    address: {
+```ts
+import { defineOption } from '@xiaohaih/json-form-plus';
+import { h } from 'vue';
+
+defineOption([
+    {
+        field: 'address',
         t: 'cascader',
         label: '地区',
         placeholder: '请选择',
         itemSlots: {
-            default: () => h('div', '没得数据'),
+            default: ({ data }) => h('span', data.label),
         },
         options: [],
     },
-});
+]);
 ```
 
 :::
 
-::: details SlotProps 声明如下
+## 进阶示例
 
-<<< ../declaration.ts#slotProps
-
----
-
-<<< ../declaration.ts#plain
-:::
-
-## 示例
-
-<script setup>
-import Iframe from '../../vue-components/iframe.vue';
-</script>
+以下片段可用于替换完整示例中的 `config`; 使用 `defineOption` 前需从 `@xiaohaih/json-form-plus` 导入; 使用 `h` 时从 `vue` 导入
 
 ### 基础级联选择 + 表单校验
 
-```tsx
-defineOption({
-    address: {
+```ts
+defineOption([
+    {
+        field: 'address',
         t: 'cascader',
         label: '地址',
         placeholder: '请选择',
@@ -112,25 +124,21 @@ defineOption({
             { required: true, message: '不能为空' },
         ],
     },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7543894748365324334)
-
-<Iframe src="https://code.juejin.cn/pen/7543894748365324334" />
-:::
 
 ### 远程数据 + 各级对应不同字段 + 定义插槽
 
-```tsx
-defineOption({
-    address: {
+```ts
+defineOption([
+    {
+        field: 'address',
         t: 'cascader',
         label: '地区',
         placeholder: '请选择',
         showAllLevels: false,
         itemSlots: {
-            empty: () => h('div', '没得数据'),
+            empty: () => h('div', '暂无数据'),
         },
         fields: ['province', 'city', 'region'],
         getOptions(callback) {
@@ -164,23 +172,16 @@ defineOption({
             }, 2000);
         },
     },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7543898693812879395)
-
-<Iframe src="https://code.juejin.cn/pen/7543898693812879395" />
-:::
 
 ## 注意事项
 
 1. 支持 `ElFormItem` 组件所有的 `Props`
 2. 支持 `ElCascader` 组件所有的 `Props`
 
-::: info tips: 当 `ElFormItem` 组件与 `ElCascader` 组件的 `Props` 冲突时
+## 相关文档
 
-- 可通过 `formItemProps` 将属性传递给 `ElFormItem`
-
-- 可通过 `staticProps` 将属性传递给 `ElCascader`
-
-:::
+- [HForm](../guide/form.md): 表单数据、校验和提交
+- [通用字段属性](../shares/share-props.md): 字段配置、联动与 `contentProps`
+- [通用字段插槽](../shares/share-slots.md): 字段扩展与插槽参数

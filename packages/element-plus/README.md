@@ -3,7 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/@xiaohaih/json-form-plus.svg)](https://www.npmjs.com/package/@xiaohaih/json-form-plus)
 [![npm downloads](https://img.shields.io/npm/dm/@xiaohaih/json-form-plus.svg)](https://www.npmjs.com/package/@xiaohaih/json-form-plus)
 
-`@xiaohaih/json-form-plus` 是基于 Element Plus 的 json-form 适配层, 提供现代化的表单组件解决方案。通过 JSON 配置即可渲染完整的表单, 支持表单项间的依赖关系、数据校验等高级功能。
+`@xiaohaih/json-form-plus` 是基于 Element Plus 的 json-form 适配层, 提供现代化的表单组件解决方案; 通过 JSON 配置即可渲染完整的表单, 支持表单项间的依赖关系、数据校验等高级功能
 
 ## ✨ 特性
 
@@ -21,24 +21,36 @@
 
 - [Element Plus 版本文档](https://xiaohaih.github.io/json-form/docs-plus/index.html)
 
+第一次接入请从文档的[简介](https://xiaohaih.github.io/json-form/docs-plus/options/guide/introduction.html)和[快速上手](https://xiaohaih.github.io/json-form/docs-plus/options/guide/quick-start.html)开始; 其中包含可直接运行的最小表单示例
+
 ## 📦 安装
+
+`@xiaohaih/json-form-plus` 的运行依赖是 Vue 3 和 Element Plus; 若项目尚未安装它们, 请一并安装:
 
 ```bash
 # 使用 pnpm
-pnpm add @xiaohaih/json-form-plus
+pnpm add @xiaohaih/json-form-plus vue element-plus
 
 # 或使用 npm
-npm install @xiaohaih/json-form-plus
+npm install @xiaohaih/json-form-plus vue element-plus
 
 # 或使用 yarn
-yarn add @xiaohaih/json-form-plus
+yarn add @xiaohaih/json-form-plus vue element-plus
 ```
+
+在应用入口(通常是 `src/main.ts`)引入 Element Plus 样式:
+
+```ts
+import 'element-plus/dist/index.css';
+```
+
+如果项目已经配置 Element Plus 的按需引入, 请继续使用原有的组件和样式配置即可; `HForm` 可在需要它的单文件组件中按需导入, 不要求全局注册
 
 ## 🏗️ 架构设计
 
 ### 设计理念
 
-Element Plus 适配层基于 `@xiaohaih/json-form-core` 核心模块实现, 将纯逻辑层与 UI 层完美结合：
+Element Plus 适配层基于 `@xiaohaih/json-form-core` 核心模块实现, 将纯逻辑层与 UI 层完美结合:
 
 ```
 JSON 配置 ──► 适配层解析 ──► Element Plus 组件
@@ -53,7 +65,7 @@ JSON 配置 ──► 适配层解析 ──► Element Plus 组件
 
 #### HForm (主表单组件)
 
-表单容器组件，负责：
+表单容器组件, 负责:
 
 - 解析 JSON 配置
 - 管理表单状态
@@ -62,7 +74,7 @@ JSON 配置 ──► 适配层解析 ──► Element Plus 组件
 
 #### 表单项组件
 
-支持的所有表单项类型：
+支持的所有表单项类型:
 
 - **基础输入**: `input`, `input-number`, `autocomplete`
 - **选择器**: `select`, `cascader`, `radio`, `radio-group`, `checkbox`, `checkbox-group`, `tree-select`
@@ -75,7 +87,7 @@ JSON 配置 ──► 适配层解析 ──► Element Plus 组件
 
 ```vue
 <template>
-    <HForm :model-value="formData" :config="formConfig">
+    <HForm ref="formRef" :model="formData" :config="formConfig">
         <ElButton @click="submit">
             提交
         </ElButton>
@@ -86,6 +98,7 @@ JSON 配置 ──► 适配层解析 ──► Element Plus 组件
 import { defineOption, HForm } from '@xiaohaih/json-form-plus';
 import { ref } from 'vue';
 
+const formRef = ref();
 const formData = ref({
     username: '',
     email: '',
@@ -105,9 +118,20 @@ const formConfig = defineOption([
     },
     {
         field: 'email',
-        t: 'input',
+        t: 'autocomplete',
         label: '邮箱',
-        placeholder: '请输入邮箱',
+        placeholder: '请输入邮箱账号并选择后缀',
+        remoteFilter: true,
+        triggerOnFocus: false,
+        debounce: 0,
+        getOptions(callback, _query, { filterValue = '' }) {
+            const [name, domain = '', ...extra] = filterValue.split('@');
+            const validName = /^[\w.%+-]+$/.test(name) && !name.startsWith('.') && !name.endsWith('.') && !name.includes('..');
+            callback(validName && !extra.length
+                ? ['qq.com', '163.com', 'gmail.com', '2925.com', '168.com'].filter((item) => item.startsWith(domain.toLowerCase())).map((item) => ({ value: `${name}@${item}` }))
+                : []);
+        },
+        rules: [{ pattern: /^[\w%+-]+(?:\.[\w%+-]+)*@(?:qq|163|gmail|2925|168)\.com$/i, message: '仅支持 qq.com、163.com、gmail.com、2925.com、168.com 邮箱', trigger: ['blur', 'change'] }],
     },
     {
         field: 'password',
@@ -119,8 +143,9 @@ const formConfig = defineOption([
     },
 ]);
 
-function submit() {
-    console.log('提交数据:', formData.value);
+async function submit() {
+    const valid = await formRef.value.validate().then(() => true, () => false);
+    if (valid) console.warn('提交数据:', formData.value);
 }
 </script>
 ```
@@ -181,7 +206,7 @@ const formConfig = defineOption({
 
 ### defineOption
 
-用于创建响应式表单配置的函数。
+用于创建响应式表单配置的函数
 
 - 推荐用数组形式, 能推断出子级 `config` 下的字段, 且通过函数返回配置值时, 不主动声明泛型参数时, `typescript` 也不会报错
 - 数组形式定义配置项时, 如果声明报错, 可以试试在数组后加上 `const`(深层 `config` 是函数形式返回时会出现这种声明报错) -> `defineOption([{}, ...config] as const)`
@@ -574,14 +599,22 @@ const formConfig = defineOption([
 const formConfig = defineOption(({ query }) => [
     {
         field: 'email',
-        t: 'input',
+        t: 'autocomplete',
         label: '邮箱',
-        placeholder: '请输入邮箱',
-        // 静态属性
         clearable: true,
-        // 动态属性，根据表单其他字段的值动态设置
         disabled: !query.username,
-        placeholder: query.username ? '请输入邮箱' : '请先输入用户名',
+        placeholder: query.username ? '请输入邮箱账号并选择后缀' : '请先输入用户名',
+        remoteFilter: true,
+        triggerOnFocus: false,
+        debounce: 0,
+        getOptions(callback, _query, { filterValue = '' }) {
+            const [name, domain = '', ...extra] = filterValue.split('@');
+            const validName = /^[\w.%+-]+$/.test(name) && !name.startsWith('.') && !name.endsWith('.') && !name.includes('..');
+            callback(validName && !extra.length
+                ? ['qq.com', '163.com', 'gmail.com', '2925.com', '168.com'].filter((item) => item.startsWith(domain.toLowerCase())).map((item) => ({ value: `${name}@${item}` }))
+                : []);
+        },
+        rules: [{ pattern: /^[\w%+-]+(?:\.[\w%+-]+)*@(?:qq|163|gmail|2925|168)\.com$/i, message: '仅支持 qq.com、163.com、gmail.com、2925.com、168.com 邮箱', trigger: ['blur', 'change'] }],
     },
 ]);
 ```
@@ -650,8 +683,20 @@ const formConfig = defineOption([
             },
             {
                 field: 'email',
-                t: 'input',
+                t: 'autocomplete',
                 label: '邮箱',
+                placeholder: '请输入邮箱账号并选择后缀',
+                remoteFilter: true,
+                triggerOnFocus: false,
+                debounce: 0,
+                getOptions(callback, _query, { filterValue = '' }) {
+                    const [name, domain = '', ...extra] = filterValue.split('@');
+                    const validName = /^[\w.%+-]+$/.test(name) && !name.startsWith('.') && !name.endsWith('.') && !name.includes('..');
+                    callback(validName && !extra.length
+                        ? ['qq.com', '163.com', 'gmail.com', '2925.com', '168.com'].filter((item) => item.startsWith(domain.toLowerCase())).map((item) => ({ value: `${name}@${item}` }))
+                        : []);
+                },
+                rules: [{ pattern: /^[\w%+-]+(?:\.[\w%+-]+)*@(?:qq|163|gmail|2925|168)\.com$/i, message: '仅支持 qq.com、163.com、gmail.com、2925.com、168.com 邮箱', trigger: ['blur', 'change'] }],
             },
         ],
     },
@@ -793,7 +838,7 @@ packages/element-plus/
 
 ## 🤝 贡献
 
-欢迎提交 Issue 和 Pull Request！
+欢迎提交 Issue 和 Pull Request!
 
 ## 📄 许可证
 

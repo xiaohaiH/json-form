@@ -1,14 +1,30 @@
 # CheckboxGroup 复选框组
 
-`CheckboxGroup` 组件是一个基于 `ElementPlus` 复选框组的封装组件, 支持多选功能和选项配置.
+`CheckboxGroup` 组件是一个基于 Element Plus 复选框组的封装组件, 支持多选功能和选项配置
+
+## 适用场景
+
+用于从一组固定选项中选择多个值, 例如兴趣、权限或标签; 选项很多时可使用多选 [Select](./select.md) 节省页面空间; 单个布尔值请使用 [Checkbox](./checkbox.md)
+
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import ChoiceControlsSource from '../../vue-components/examples/choice-controls.vue?raw';
+</script>
 
 ## 基本用法
 
-```tsx
+字段由 [HForm](../guide/form.md) 渲染; 下方示例可直接编辑和运行
+
+<SfcPlayground :source="ChoiceControlsSource" anchor-id="checkbox-group-sfc-source" />
+
+::: details 基础配置片段
+
+```ts
 import { defineOption } from '@xiaohaih/json-form-plus';
 
-defineOption({
-    hobbies: {
+defineOption([
+    {
+        field: 'hobbies',
         t: 'checkbox-group',
         label: '兴趣爱好',
         options: [
@@ -17,12 +33,14 @@ defineOption({
             { label: '运动', value: 'sports' },
         ],
     },
-});
+]);
 ```
+
+:::
 
 ## Props
 
-除了 [共享 Props](../shares/share-props.md) 和 [ElCheckboxGroup 自带的 Props](https://element-plus.org/zh-CN/component/checkbox.html#checkboxgroup-attributes) 外, `CheckboxGroup` 组件还支持以下特定属性:
+除了 [通用字段属性](../shares/share-props.md) 和 [ElCheckboxGroup 自带的 Props](https://element-plus.org/zh-CN/component/checkbox.html#checkboxgroup-attributes) 外, `CheckboxGroup` 组件还支持以下特定属性:
 
 ### labelKey
 
@@ -54,22 +72,26 @@ defineOption({
 
 ### itemProps
 
-- 类型: `Partial<ExtractPublicPropTypes<ReturnType<typeof emits2props<typeof elCheckboxProps, [NonNullable<typeof elCheckboxEmits>]>>>>`
+- 类型: `Record<string, unknown>`
 - 默认: `-`
 
-暴露给 `Checkbox` 或 `CheckboxButton` 的属性
+传递给每个 `ElCheckbox` 或 `ElCheckboxButton` 的属性, 例如 `size`、`border`; 具体可用属性见 [Element Plus Checkbox](https://element-plus.org/zh-CN/component/checkbox.html#checkbox-attributes)
 
 ## 插槽
 
 - 插槽项请参考 [`ElCheckbox.slots`](https://element-plus.org/zh-CN/component/checkbox.html#checkbox-slots)
 
-- 插槽实际的 `Props` 等于**插槽自带的 `Props` + `SlotProps`**
+通过 `itemSlots` 透传 Element Plus 控件的插槽; 回调参数包含选项 `option` 和 `props`、`plain`; 字段级 `slots` 与参数用法见 [通用字段插槽](../shares/share-slots.md)
 
 ::: details 插槽示例
 
-```tsx
-defineOption({
-    sex: {
+```ts
+import { defineOption } from '@xiaohaih/json-form-plus';
+import { h } from 'vue';
+
+defineOption([
+    {
+        field: 'sex',
         t: 'checkbox-group',
         label: '性别',
         itemSlots: {
@@ -80,31 +102,21 @@ defineOption({
             { label: '女', value: '2' },
         ],
     },
-});
+]);
 ```
 
 :::
 
-::: details SlotProps 声明如下
+## 进阶示例
 
-<<< ../declaration.ts#slotProps
-
----
-
-<<< ../declaration.ts#plain
-:::
-
-## 示例
-
-<script setup>
-import Iframe from '../../vue-components/iframe.vue';
-</script>
+以下片段可用于替换完整示例中的 `config`; 使用 `defineOption` 前需从 `@xiaohaih/json-form-plus` 导入
 
 ### 基础复选框组 + 自定义字段名 + 禁用特定字段
 
-```tsx
-defineOption({
-    skills: {
+```ts
+defineOption([
+    {
+        field: 'skills',
         t: 'checkbox-group',
         label: '技能',
         labelKey: 'name',
@@ -116,19 +128,15 @@ defineOption({
             { name: 'React', id: 'react', disabled: true },
         ],
     },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7543910791801077806)
-
-<Iframe src="https://code.juejin.cn/pen/7543910791801077806" />
-:::
 
 ### 按钮样式 + 校验
 
-```tsx
-defineOption({
-    colors: {
+```ts
+defineOption([
+    {
+        field: 'colors',
         t: 'checkbox-group',
         label: '颜色',
         type: 'button',
@@ -145,27 +153,25 @@ defineOption({
             } },
         ],
     },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7543915945897050164)
-
-<Iframe src="https://code.juejin.cn/pen/7543915945897050164" />
-:::
 
 ### 远程数据
 
-```tsx
-defineOption({
-    tags: {
+`fetchTags` 为需自行实现的业务请求函数; 以下泛型表示返回数据类型, 函数应返回 `Promise<T>`; `label` 为标签文本, `value` 为选中值, `disabled` 可选
+
+```ts
+defineOption([
+    {
+        field: 'tags',
         t: 'checkbox-group',
         label: '标签',
         async getOptions(callback) {
-            const tags = await fetchTags();
+            const tags = await fetchTags<{ label: string; value: string; disabled?: boolean }[]>();
             callback(tags);
         },
     },
-});
+]);
 ```
 
 ## 注意事项
@@ -176,10 +182,8 @@ defineOption({
 4. 设置 `type: 'button'` 可以显示为按钮样式
 5. 可以通过 `disabled` 字段禁用特定选项
 
-::: info tips: 当 `ElFormItem` 组件与 `ElCheckboxGroup` 组件的 `Props` 冲突时
+## 相关文档
 
-- 可通过 `formItemProps` 将属性传递给 `ElFormItem`
-
-- 可通过 `staticProps` 将属性传递给 `ElCheckboxGroup`
-
-:::
+- [HForm](../guide/form.md): 表单数据、校验和提交
+- [通用字段属性](../shares/share-props.md): 字段配置、联动与 `contentProps`
+- [通用字段插槽](../shares/share-slots.md): 字段扩展与插槽参数

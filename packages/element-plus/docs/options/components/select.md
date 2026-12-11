@@ -1,14 +1,30 @@
 # Select 下拉框
 
-`Select` 组件是一个基于 `ElementPlus` 下拉框的封装组件, 支持单选、多选、分组、过滤等功能.
+`Select` 组件是一个基于 Element Plus 下拉框的封装组件, 支持单选、多选、分组、过滤等功能
+
+## 适用场景
+
+用于从固定或异步加载的候选项中选择值, 支持单选、多选和分组; 选项数量很大时使用 [SelectV2](./select-v2.md); 层级选项请使用 [Cascader](./cascader.md) 或 [TreeSelect](./tree-select.md)
+
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import SelectionControlsSource from '../../vue-components/examples/selection-controls.vue?raw';
+</script>
 
 ## 基本用法
 
-```tsx
+字段由 [HForm](../guide/form.md) 渲染; 下方示例可直接编辑和运行
+
+<SfcPlayground :source="SelectionControlsSource" anchor-id="select-sfc-source" />
+
+::: details 基础配置片段
+
+```ts
 import { defineOption } from '@xiaohaih/json-form-plus';
 
-defineOption({
-    status: {
+defineOption([
+    {
+        field: 'status',
         t: 'select',
         label: '状态',
         options: [
@@ -16,12 +32,14 @@ defineOption({
             { label: '禁用', value: 0 },
         ],
     },
-});
+]);
 ```
+
+:::
 
 ## Props
 
-除了 [共享 Props](../shares/share-props.md) 和 [ElSelect 自带的 Props](https://element-plus.org/zh-CN/component/select.html#select-attributes) 外, `Select` 组件还支持以下特定属性:
+除了 [通用字段属性](../shares/share-props.md) 和 [ElSelect 自带的 Props](https://element-plus.org/zh-CN/component/select.html#select-attributes) 外, `Select` 组件还支持以下特定属性:
 
 ### group
 
@@ -90,13 +108,17 @@ defineOption({
 
 - 插槽项请参考 [`ElSelect.slots`](https://element-plus.org/zh-CN/component/select.html#select-slots)
 
-- 插槽实际的 `Props` 等于**插槽自带的 `Props` + `SlotProps`**
+通过 `itemSlots` 透传 Element Plus 控件的插槽; 回调参数包含控件原有参数和 `props`、`plain`; 字段级 `slots` 与参数用法见 [通用字段插槽](../shares/share-slots.md)
 
 ::: details 插槽示例
 
-```tsx
-defineOption({
-    items: {
+```ts
+import { defineOption } from '@xiaohaih/json-form-plus';
+import { h } from 'vue';
+
+defineOption([
+    {
+        field: 'items',
         t: 'select',
         label: '项目',
         options: Array.from({ length: 100 }, (_, i) => ({
@@ -104,34 +126,26 @@ defineOption({
             value: `item_${i + 1}`,
         })),
         itemSlots: {
-            header: () => h('div', 'please...'),
+            header: () => h('div', '请选择项目'),
         },
     },
-});
+]);
 ```
 
 :::
 
-::: details SlotProps 声明如下
+## 进阶示例
 
-<<< ../declaration.ts#slotProps
+完整业务表单见 [省市区联动](../guide/business-scenarios.md#省市区联动) 和 [选择人员后回填整张表单](../guide/business-scenarios.md#选择人员后回填整张表单); 两个示例都使用本地异步 mock, 可直接运行
 
----
-
-<<< ../declaration.ts#plain
-:::
-
-## 示例
-
-<script setup>
-import Iframe from '../../vue-components/iframe.vue';
-</script>
+以下片段可用于替换完整示例中的 `config`; 使用 `defineOption` 前需从 `@xiaohaih/json-form-plus` 导入
 
 ### 基础下拉框 + 分组下拉框
 
-```tsx
-defineOption({
-    category: {
+```ts
+defineOption([
+    {
+        field: 'category',
         t: 'select',
         label: '分类',
         options: [
@@ -140,7 +154,8 @@ defineOption({
             { label: '产品', value: 'product' },
         ],
     },
-    city: {
+    {
+        field: 'city',
         t: 'select',
         label: '城市',
         group: true,
@@ -161,19 +176,17 @@ defineOption({
             },
         ],
     },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7545039760717578274)
-
-<Iframe src="https://code.juejin.cn/pen/7545039760717578274" />
-:::
 
 ### 自定义过滤 + 远程搜索
 
-```tsx
-defineOption({
-    product: {
+`searchUsers` 为需自行实现的业务请求函数; 以下泛型表示返回数据类型, 函数应返回 `Promise<T>`, 每个选项包含 `label` 和 `value`
+
+```ts
+defineOption([
+    {
+        field: 'product',
         t: 'select',
         label: '产品',
         filterable: true,
@@ -182,11 +195,12 @@ defineOption({
             return option.label.toLowerCase().includes(val.toLowerCase());
         },
         async getOptions(callback, query) {
-            const users = await searchUsers();
+            const users = await searchUsers<{ label: string; value: string }[]>();
             callback(users);
         },
     },
-    user: {
+    {
+        field: 'user',
         t: 'select',
         label: '用户',
         // 开启远程搜索
@@ -195,17 +209,12 @@ defineOption({
         async getOptions(callback, query, { filterValue }) {
             // filterValue 为远程搜索的值
             if (!filterValue) return callback([]);
-            const users = await searchUsers(filterValue);
+            const users = await searchUsers<{ label: string; value: string }[]>(filterValue);
             callback(users);
         },
     },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7545040976461430823)
-
-<Iframe src="https://code.juejin.cn/pen/7545040976461430823" />
-:::
 
 ## 注意事项
 
@@ -213,12 +222,10 @@ defineOption({
 2. 支持 `ElSelect` 组件所有的 `Props`
 3. 选项对象需要包含 `label` 和 `value` 字段或者使用 `labelKey` 和 `valueKey` 指定
 4. 启用分组时, 选项需要包含 `children` 字段或使用 `groupChildrenKey` 指定
-5. `filterMethod` 和 `remoteMethod` 进行过调整, 示例请参考 [远程数据 + 远程搜索数据](#自定义过滤_+_远程搜索)
+5. `filterMethod` 和 `remoteMethod` 进行过调整, 示例请参考 [远程数据 + 远程搜索数据](#自定义过滤-远程搜索)
 
-::: info tips: 当 `ElFormItem` 组件与 `ElSelect` 组件的 `Props` 冲突时
+## 相关文档
 
-- 可通过 `formItemProps` 将属性传递给 `ElFormItem`
-
-- 可通过 `staticProps` 将属性传递给 `ElSelect`
-
-:::
+- [HForm](../guide/form.md): 表单数据、校验和提交
+- [通用字段属性](../shares/share-props.md): 字段配置、联动与 `contentProps`
+- [通用字段插槽](../shares/share-slots.md): 字段扩展与插槽参数

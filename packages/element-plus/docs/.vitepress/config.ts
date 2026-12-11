@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 import {
@@ -24,16 +24,34 @@ function escapeHtml(value: string) {
 }
 
 export default async () => {
-    let components: DefaultTheme.SidebarItem[] = [];
-    try {
-        components = readdirSync(resolve(__dirname, '../options/components'))
-            .map((v) => {
-                if (v.slice(-3) !== '.md') return null;
-                return { text: v.slice(0, -3), link: `/options/components/${v.slice(0, -3)}` };
-            })
-            .filter(Boolean) as DefaultTheme.SidebarItem[];
-    }
-    catch (error) {}
+    const components: DefaultTheme.SidebarItem[] = [
+        { text: 'Input 输入框', link: '/options/components/input' },
+        { text: 'InputNumber 数字输入框', link: '/options/components/input-number' },
+        { text: 'InputTag 标签输入框', link: '/options/components/input-tag' },
+        { text: 'InputOtp 验证码输入框', link: '/options/components/input-otp' },
+        { text: 'Autocomplete 自动补全输入框', link: '/options/components/autocomplete' },
+        { text: 'Mention 提及框', link: '/options/components/mention' },
+        { text: 'Checkbox 复选框', link: '/options/components/checkbox' },
+        { text: 'CheckboxGroup 复选框组', link: '/options/components/checkbox-group' },
+        { text: 'Radio 单选框', link: '/options/components/radio' },
+        { text: 'RadioGroup 单选框组', link: '/options/components/radio-group' },
+        { text: 'Segmented 分段控制器', link: '/options/components/segmented' },
+        { text: 'Switch 开关', link: '/options/components/switch' },
+        { text: 'Select 下拉框', link: '/options/components/select' },
+        { text: 'SelectV2 虚拟列表下拉框', link: '/options/components/select-v2' },
+        { text: 'Cascader 级联选择器', link: '/options/components/cascader' },
+        { text: 'TreeSelect 树形下拉框', link: '/options/components/tree-select' },
+        { text: 'DatePicker 日期选择器', link: '/options/components/date-picker' },
+        { text: 'TimePicker 时间选择器', link: '/options/components/time-picker' },
+        { text: 'TimeSelect 时间选择', link: '/options/components/time-select' },
+        { text: 'ColorPicker 颜色选择器', link: '/options/components/color-picker' },
+        { text: 'Slider 滑块', link: '/options/components/slider' },
+        { text: 'Rate 评分', link: '/options/components/rate' },
+        { text: 'Upload 上传组件', link: '/options/components/upload' },
+        { text: 'CustomRender 自定义渲染', link: '/options/components/custom-render' },
+        { text: 'Group 表单分组', link: '/options/components/group' },
+        { text: 'DynamicGroup 动态分组', link: '/options/components/dynamic-group' },
+    ];
 
     // https://vitepress.dev/reference/site-config
     return defineConfig({
@@ -89,6 +107,7 @@ export default async () => {
                 { text: '配置项', link: '/options/shares/share-props' },
                 { text: '友情链接', link: '/friendly-links' },
                 { text: '示例', link: '/examples/index' },
+                { text: '进阶', link: '/options/advanced/composables' },
                 { text: '更新日志', link: 'https://github.com/xiaohaiH/json-form/blob/master/packages/element-plus/CHANGELOG.md' },
             ],
             sidebar: {
@@ -99,18 +118,25 @@ export default async () => {
                             { text: '简介', link: '/options/guide/introduction' },
                             { text: '快速上手', link: '/options/guide/quick-start' },
                             { text: 'HForm', link: '/options/guide/form' },
+                            { text: '实现原理', link: '/options/guide/implementation' },
                         ],
                     },
                     {
-                        text: '共享属性',
+                        text: '通用字段配置',
                         items: [
-                            { text: '共享 props', link: '/options/shares/share-props' },
-                            { text: '共享 slots', link: '/options/shares/share-slots' },
+                            { text: '通用字段属性', link: '/options/shares/share-props' },
+                            { text: '通用字段插槽', link: '/options/shares/share-slots' },
                         ],
                     },
                     {
                         text: '配置项',
                         items: components,
+                    },
+                    {
+                        text: '进阶',
+                        items: [
+                            { text: '组合式 API', link: '/options/advanced/composables' },
+                        ],
                     },
                 ],
                 // '/friendly-links': [],

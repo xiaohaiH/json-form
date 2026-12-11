@@ -1,24 +1,42 @@
 # InputTag 标签输入框
 
-`InputTag` 组件是一个基于 `ElementPlus` 标签输入框的封装组件, 支持多标签输入和管理.
+`InputTag` 组件是一个基于 Element Plus 标签输入框的封装组件, 支持多标签输入和管理
+
+## 适用场景
+
+用于允许用户自由新增和删除标签的场景; 标签必须从固定数据源中选择时, 使用支持多选的 [Select](./select.md) 更合适
+
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import FieldControlsSource from '../../vue-components/examples/field-controls.vue?raw';
+</script>
 
 ## 基本用法
 
-```tsx
+字段由 [HForm](../guide/form.md) 渲染; 下方示例可直接编辑和运行
+
+<SfcPlayground :source="FieldControlsSource" anchor-id="input-tag-sfc-source" />
+
+::: details 基础配置片段
+
+```ts
 import { defineOption } from '@xiaohaih/json-form-plus';
 
-defineOption({
-    tags: {
+defineOption([
+    {
+        field: 'tags',
         t: 'input-tag',
         label: '标签',
         placeholder: '请输入标签',
     },
-});
+]);
 ```
+
+:::
 
 ## Props
 
-除了 [共享 Props](../shares/share-props.md) 和 [ElInputTag 自带的 Props](https://element-plus.org/zh-CN/component/input-tag.html#%E5%B1%9E%E6%80%A7) 外, `InputTag` 组件还支持以下特定属性:
+除了 [通用字段属性](../shares/share-props.md) 和 [ElInputTag 自带的 Props](https://element-plus.org/zh-CN/component/input-tag.html#%E5%B1%9E%E6%80%A7) 外, `InputTag` 组件还支持以下特定属性:
 
 ### clearable
 
@@ -29,15 +47,19 @@ defineOption({
 
 ## 插槽
 
-- 插槽项请参考 [`ElInput.slots`](https://element-plus.org/zh-CN/component/input-tag.html#slots)
+- 插槽项请参考 [ElInputTag 插槽](https://element-plus.org/zh-CN/component/input-tag.html#slots)
 
-- 插槽实际的 `Props` 等于**插槽自带的 `Props` + `SlotProps`**
+通过 `itemSlots` 透传 Element Plus 控件的插槽; 回调参数包含控件原有参数和 `props`、`plain`; 字段级 `slots` 与参数用法见 [通用字段插槽](../shares/share-slots.md)
 
 ::: details 插槽示例
 
-```tsx
-defineOption({
-    sex: {
+```ts
+import { defineOption } from '@xiaohaih/json-form-plus';
+import { h } from 'vue';
+
+defineOption([
+    {
+        field: 'sex',
         t: 'input',
         label: '延迟时长',
         placeholder: '请输入',
@@ -45,61 +67,49 @@ defineOption({
             suffix: () => h('div', 'ms'),
         },
     },
-});
+]);
 ```
 
 :::
 
-::: details SlotProps 声明如下
+## 进阶示例
 
-<<< ../declaration.ts#slotProps
-
----
-
-<<< ../declaration.ts#plain
-:::
-
-## 示例
-
-<script setup>
-import Iframe from '../../vue-components/iframe.vue';
-</script>
+以下片段可用于替换完整示例中的 `config`; 使用 `defineOption` 前需从 `@xiaohaih/json-form-plus` 导入; 使用 `h` 时从 `vue` 导入
 
 ### 基础标签输入 + 限制标签数量
 
-```tsx
-defineOption({
-    keywords: {
+```ts
+defineOption([
+    {
+        field: 'keywords',
         t: 'input-tag',
         label: '关键词',
         placeholder: '请输入关键词',
         defaultValue: ['Vue', 'React'],
     },
-    skills: {
+    {
+        field: 'skills',
         t: 'input-tag',
         label: '技能',
         placeholder: '请输入技能',
         max: 5,
     },
-    colors: {
+    {
+        field: 'colors',
         t: 'input-tag',
         label: '颜色',
         placeholder: '请输入颜色',
         tagType: 'danger',
     },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7543945281654489098)
-
-<Iframe src="https://code.juejin.cn/pen/7543945281654489098" />
-:::
 
 ### 自定义标签样式 + 插槽
 
-```tsx
-defineOption({
-    colors: {
+```ts
+defineOption([
+    {
+        field: 'colors',
         t: 'input-tag',
         label: '颜色',
         placeholder: '请输入颜色',
@@ -108,23 +118,16 @@ defineOption({
             tag: ({ value }) => h('div', [h('span', 'prefix-'), h('span', value)]),
         },
     },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7544932194788376616)
-
-<Iframe src="https://code.juejin.cn/pen/7544932194788376616" />
-:::
 
 ## 注意事项
 
 1. 支持 `ElFormItem` 组件所有的 `Props`
 2. 支持 `ElInputTag` 组件所有的 `Props`
 
-::: info tips: 当 `ElFormItem` 组件与 `InputTag` 组件的 `Props` 冲突时
+## 相关文档
 
-- 可通过 `formItemProps` 将属性传递给 `ElFormItem`
-
-- 可通过 `staticProps` 将属性传递给 `InputTag`
-
-:::
+- [HForm](../guide/form.md): 表单数据、校验和提交
+- [通用字段属性](../shares/share-props.md): 字段配置、联动与 `contentProps`
+- [通用字段插槽](../shares/share-slots.md): 字段扩展与插槽参数

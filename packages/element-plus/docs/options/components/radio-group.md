@@ -1,14 +1,30 @@
 # RadioGroup 单选框组
 
-`RadioGroup` 组件是一个基于 `ElementPlus` 单选框组的封装组件, 支持单选功能和选项配置.
+`RadioGroup` 组件是一个基于 Element Plus 单选框组的封装组件, 支持单选功能和选项配置
+
+## 适用场景
+
+用于少量、互斥且需要同时展示的选项, 例如性别、状态或展示方式; 选项较多时使用 [Select](./select.md); 可多选时使用 [CheckboxGroup](./checkbox-group.md)
+
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import ChoiceControlsSource from '../../vue-components/examples/choice-controls.vue?raw';
+</script>
 
 ## 基本用法
 
-```tsx
+字段由 [HForm](../guide/form.md) 渲染; 下方示例可直接编辑和运行
+
+<SfcPlayground :source="ChoiceControlsSource" anchor-id="radio-group-sfc-source" />
+
+::: details 基础配置片段
+
+```ts
 import { defineOption } from '@xiaohaih/json-form-plus';
 
-defineOption({
-    gender: {
+defineOption([
+    {
+        field: 'gender',
         t: 'radio-group',
         label: '性别',
         options: [
@@ -16,12 +32,14 @@ defineOption({
             { label: '女', value: 'female' },
         ],
     },
-});
+]);
 ```
+
+:::
 
 ## Props
 
-除了 [共享 Props](../shares/share-props.md) 和 [ElRadioGroup 等相关组件的 Props](https://element-plus.org/zh-CN/component/radio.html#radiogroup-attributes) 外, `RadioGroup` 组件还支持以下特定属性:
+除了 [通用字段属性](../shares/share-props.md) 和 [ElRadioGroup 等相关组件的 Props](https://element-plus.org/zh-CN/component/radio.html#radiogroup-attributes) 外, `RadioGroup` 组件还支持以下特定属性:
 
 ### labelKey
 
@@ -60,22 +78,26 @@ defineOption({
 
 ### itemProps
 
-- 类型: `object`
+- 类型: `Record<string, unknown>`
 - 默认: `-`
 
-暴露给 Radio 或 RadioButton 的属性, 可参考[https://element-plus.org/zh-CN/component/radio.html#radio-attributes](https://element-plus.org/zh-CN/component/radio.html#radio-attributes)
+传递给每个 `ElRadio` 或 `ElRadioButton` 的属性, 例如 `size`、`border`; 具体可用属性见 [Element Plus Radio](https://element-plus.org/zh-CN/component/radio.html#radio-attributes)
 
 ## 插槽
 
 - 插槽项请参考 [`ElRadio.slots`](https://element-plus.org/zh-CN/component/radio.html#radio-slots)
 
-- 插槽实际的 `Props` 等于**插槽自带的 `Props` + `SlotProps`**
+通过 `itemSlots` 透传 Element Plus 控件的插槽; 回调参数包含选项 `option` 和 `props`、`plain`; 字段级 `slots` 与参数用法见 [通用字段插槽](../shares/share-slots.md)
 
 ::: details 插槽示例
 
-```tsx
-defineOption({
-    sex: {
+```ts
+import { defineOption } from '@xiaohaih/json-form-plus';
+import { h } from 'vue';
+
+defineOption([
+    {
+        field: 'sex',
         t: 'radio-group',
         label: '性别',
         itemSlots: {
@@ -83,31 +105,21 @@ defineOption({
         },
         options: [{ label: '男', value: 'nan' }, { label: '女', value: 'nv' }],
     },
-});
+]);
 ```
 
 :::
 
-::: details SlotProps 声明如下
+## 进阶示例
 
-<<< ../declaration.ts#slotProps
-
----
-
-<<< ../declaration.ts#plain
-:::
-
-## 示例
-
-<script setup>
-import Iframe from '../../vue-components/iframe.vue';
-</script>
+以下片段可用于替换完整示例中的 `config`; 使用 `defineOption` 前需从 `@xiaohaih/json-form-plus` 导入
 
 ### 基础单选框组 + 按钮样式
 
-```tsx
-defineOption({
-    level: {
+```ts
+defineOption([
+    {
+        field: 'level',
         t: 'radio-group',
         label: '等级',
         options: [
@@ -116,7 +128,8 @@ defineOption({
             { label: '高级', value: 'advanced' },
         ],
     },
-    size: {
+    {
+        field: 'size',
         t: 'radio-group',
         label: '尺寸',
         type: 'button',
@@ -126,19 +139,17 @@ defineOption({
             { label: '大', value: 'large' },
         ],
     },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7545001395426967593)
-
-<Iframe src="https://code.juejin.cn/pen/7545001395426967593" />
-:::
 
 ### 可取消选择 + 带禁用选项 + 自定义字段名 + 远程数据
 
-```tsx
-defineOption({
-    priority: {
+`fetchCategories` 为需自行实现的业务请求函数; 以下泛型表示返回数据类型, 函数应返回 `Promise<T>`, 每个分类包含 `label` 和 `value`
+
+```ts
+defineOption([
+    {
+        field: 'priority',
         t: 'radio-group',
         label: '优先级',
         cancelable: true,
@@ -148,7 +159,8 @@ defineOption({
             { label: '高', value: 'high' },
         ],
     },
-    role: {
+    {
+        field: 'role',
         t: 'radio-group',
         label: '角色',
         options: [
@@ -157,7 +169,8 @@ defineOption({
             { label: '超级管理员', value: 'super_admin', disabled: true },
         ],
     },
-    department: {
+    {
+        field: 'department',
         t: 'radio-group',
         label: '部门',
         labelKey: 'name',
@@ -168,21 +181,17 @@ defineOption({
             { name: '产品部', id: 3 },
         ],
     },
-    category: {
+    {
+        field: 'category',
         t: 'radio-group',
         label: '分类',
         async getOptions(callback) {
-            const categories = await fetchCategories();
+            const categories = await fetchCategories<{ label: string; value: string }[]>();
             callback(categories);
         },
     },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7545007953091248168)
-
-<Iframe src="https://code.juejin.cn/pen/7545007953091248168" />
-:::
 
 ## 注意事项
 
@@ -193,10 +202,8 @@ defineOption({
 5. 设置 `cancelable: true` 允许取消选择
 6. 可以通过 `disabled` 字段禁用特定选项
 
-::: info tips: 当 `ElFormItem` 组件与 `ElRadioGroup` 组件的 `Props` 冲突时
+## 相关文档
 
-- 可通过 `formItemProps` 将属性传递给 `ElFormItem`
-
-- 可通过 `staticProps` 将属性传递给 `ElRadioGroup`
-
-:::
+- [HForm](../guide/form.md): 表单数据、校验和提交
+- [通用字段属性](../shares/share-props.md): 字段配置、联动与 `contentProps`
+- [通用字段插槽](../shares/share-slots.md): 字段扩展与插槽参数

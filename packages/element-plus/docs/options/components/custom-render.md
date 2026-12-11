@@ -1,24 +1,43 @@
 # CustomRender 自定义渲染
 
-`CustomRender` 组件是一个特殊的封装组件, 允许您完全自定义组件的渲染逻辑.
+`CustomRender` 用于自定义字段的渲染逻辑, 同时复用 json-form 的字段状态和表单上下文
+
+## 适用场景
+
+仅当内置控件和 [通用字段插槽](../shares/share-slots.md) 都无法满足展示或交互需求时使用; 它需要理解 `plain` 字段状态, 属于进阶能力; 普通输入、选择和布局请优先使用内置组件
+
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import UploadAndRenderSource from '../../vue-components/examples/upload-and-render.vue?raw';
+</script>
 
 ## 基本用法
 
-```tsx
-import { defineOption } from '@xiaohaih/json-form-plus';
+字段由 [HForm](../guide/form.md) 渲染; 下方示例可直接编辑和运行
 
-defineOption({
-    custom: {
+<SfcPlayground :source="UploadAndRenderSource" anchor-id="custom-render-sfc-source" />
+
+::: details 基础配置片段
+
+```ts
+import { defineOption } from '@xiaohaih/json-form-plus';
+import { h } from 'vue';
+
+defineOption([
+    {
+        field: 'custom',
         t: 'custom-render',
         label: '自定义组件',
         render: (props) => () => h('div', '自定义内容'),
     },
-});
+]);
 ```
+
+:::
 
 ## Props
 
-除了[共享 Props](../shares/share-props.md)外, `CustomRender` 组件还支持以下特定属性:
+除 [通用字段属性](../shares/share-props.md) 外, `CustomRender` 组件还支持以下特定属性:
 
 ### renderFormItem
 
@@ -29,13 +48,13 @@ defineOption({
 
 ### render
 
-- 类型: `(option: CustomRenderSlotOption<T, Query, Option, OptionQuery>) => () => any`
+- 类型: `(option: CustomRenderSlotOption<Query, OptionQuery>) => () => VNodeChild` 或组件对象
 - 默认: `-`
 - 必填: `true`
 
-自定义渲染逻辑
+自定义渲染逻辑; `VNodeChild` 是 Vue 的可渲染内容类型
 
-::: details CustomRenderSlotOption 声明如下
+::: details 查看渲染参数
 
 <<< ../declaration.ts#customRenderSlotOption
 
@@ -44,74 +63,45 @@ defineOption({
 <<< ../declaration.ts#plain
 :::
 
-## 示例
+## 插槽
 
-<script setup>
-import Iframe from '../../vue-components/iframe.vue';
-</script>
+字段级 `slots` 的用法见 [通用字段插槽](../shares/share-slots.md); `render` 额外提供 `formItemProps`, 用于读取表单项属性; 自定义控件的值和事件需要在 `render` 中显式绑定
 
-### 基础渲染输入框
+## 进阶示例
 
-```tsx
-import { ElButton, ElInput } from 'element-plus';
+以下片段可用于替换完整示例中的 `config`
 
-defineOption({
-    custom: {
+### 渲染可更新字段值的按钮
+
+```ts
+import { defineOption } from '@xiaohaih/json-form-plus';
+import { h } from 'vue';
+
+const config = defineOption([
+    {
+        field: 'notice',
         t: 'custom-render',
-        label: '自定义输入框',
-        render: ({ plain }) => {
-            return () => h('div', h(ElInput, { 'modelValue': plain.checked.value, 'onUpdate:modelValue': plain.change, 'placeholder': '请输入...' }));
-        },
+        label: '提示',
+        render: ({ plain }) => () => h(
+            'button',
+            { type: 'button', onClick: () => plain.change('已更新') },
+            plain.checked.value || '点击更新',
+        ),
     },
-    // 纯分隔符
-    inline: {
-        t: 'custom-render',
-        renderFormItem: false,
-        render: (props) => () => h('hr'),
-    },
-    icon: {
-        t: 'custom-render',
-        label: '菜单图标',
-        render(option) {
-            const { checked, change } = option.plain;
-            // const popupIcons = useComponent(DialogIcons, ins);
-            function clickHandle() {
-                checked.value = 'plus';
-                // popupIcons({
-                //     defaultSelected: checked.value as string,
-                //     onSuccess: change,
-                // }).show();
-            }
-            function clear() {
-                change('');
-            }
-
-            return () => (
-                <div class="relative">
-                    <div class="size-50px center border b-current b-dashed text-24px op-60 hover:c-primary" tabindex="0" onClick={clickHandle}>
-                        {checked.value ? <i class={`${checked.value as string} c-primary`}></i> : <i class="i-pure:plus" />}
-                    </div>
-
-                    {!!checked.value && (
-                        <div class="absolute right-0 top-0 size-14px center translate-x-50% translate-y--50% rd-50% bg-text-primary text-10px c-page-color op-80" tabindex="0" onClick={clear}><i class="i-pure:times"></i></div>
-                    )}
-                </div>
-            );
-        },
-    },
-});
+]);
 ```
-
-::: details [点我查看在线示例](https://code.juejin.cn/pen/7545061415170605110)
-
-<Iframe src="https://code.juejin.cn/pen/7545061415170605110" />
-:::
 
 ## 注意事项
 
-1. CustomRender 组件允许您完全控制渲染逻辑
+1. `CustomRender` 完全控制渲染逻辑, 也需要显式处理全局只读和禁用状态
 2. 通过 `props.plain.checked.value` 访问当前值
 3. 通过 `props.plain.change()` 更新数据
 4. 可以通过 `renderFormItem` 控制是否渲染表单项
 5. 可以渲染任何 Vue 组件或 HTML 元素
 6. 可以处理任何用户交互事件
+
+## 相关文档
+
+- [HForm](../guide/form.md): 表单数据、校验和提交
+- [通用字段属性](../shares/share-props.md): 字段值、默认值与联动
+- [通用字段插槽](../shares/share-slots.md): 字段扩展与插槽参数
