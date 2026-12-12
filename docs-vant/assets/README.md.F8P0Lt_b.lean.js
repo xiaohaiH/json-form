@@ -1,0 +1,1 @@
+import{_ as i,c as s,o as e,ah as t}from"./chunks/framework.Bfo0TIl-.js";const k=JSON.parse('{"title":"Vant 组件文档","description":"","frontmatter":{},"headers":[],"relativePath":"README.md","filePath":"README.md"}'),n={name:"README.md"};function l(d,a,h,o,p,r){return e(),s("div",null,[...a[0]||(a[0]=[t("",13)])])}const g=i(n,[["render",l]]);export{k as __pageData,g as default};
