@@ -3,18 +3,18 @@
 [![npm version](https://img.shields.io/npm/v/@xiaohaih/json-form-el.svg)](https://www.npmjs.com/package/@xiaohaih/json-form-el)
 [![npm downloads](https://img.shields.io/npm/dm/@xiaohaih/json-form-el.svg)](https://www.npmjs.com/package/@xiaohaih/json-form-el)
 
-`@xiaohaih/json-form-el` 是基于 Element UI 的 json-form 适配层，提供开箱即用的表单组件。通过 JSON 配置即可渲染完整的表单，支持表单项间的依赖关系、数据校验等高级功能。
+`@xiaohaih/json-form-el` 是基于 Element UI 的 json-form 适配层, 提供开箱即用的表单组件; 通过 JSON 配置即可渲染完整的表单, 支持表单项间的依赖关系、数据校验等高级功能
 
 ## ✨ 特性
 
 - 🎨 **Element UI 集成**: 深度集成 Element UI 组件库
 - 📋 **JSON 配置**: 通过 JSON 对象配置表单结构
 - 🔗 **依赖关系**: 支持表单项间的复杂依赖关系
-- ✅ **表单校验**: 内置校验机制，支持同步和异步校验
+- ✅ **表单校验**: 内置校验机制, 支持同步和异步校验
 - 🎯 **类型安全**: 完整的 TypeScript 类型定义
 - 🔧 **高度可定制**: 支持所有 Element UI 组件属性和插槽
 - 📱 **响应式**: 支持响应式表单配置
-- 🚀 **开箱即用**: 无需额外配置，开箱即用
+- 🚀 **开箱即用**: 无需额外配置, 开箱即用
 
 ## 📦 安装
 
@@ -33,7 +33,7 @@ yarn add @xiaohaih/json-form-el
 
 ### 设计理念
 
-Element UI 适配层基于 `@xiaohaih/json-form-core` 核心模块实现，将纯逻辑层与 UI 层完美结合：
+Element UI 适配层基于 `@xiaohaih/json-form-core` 核心模块实现, 将纯逻辑层与 UI 层完美结合:
 
 ```
 JSON 配置 ──► 适配层解析 ──► Element UI 组件
@@ -48,7 +48,7 @@ JSON 配置 ──► 适配层解析 ──► Element UI 组件
 
 ### HForm (主表单组件)
 
-表单容器组件，负责：
+表单容器组件, 负责:
 
 - 解析 JSON 配置
 - 管理表单状态
@@ -57,7 +57,7 @@ JSON 配置 ──► 适配层解析 ──► Element UI 组件
 
 #### 表单项组件
 
-支持的所有表单项类型：
+支持的所有表单项类型:
 
 - **基础输入**: `input`, `input-number`, `textarea`
 - **选择器**: `select`, `cascader`, `radio-group`, `checkbox-group`
@@ -70,7 +70,7 @@ JSON 配置 ──► 适配层解析 ──► Element UI 组件
 
 ```vue
 <template>
-    <HForm :value="formData" :config="formConfig" label-width="120px">
+    <HForm ref="formRef" :model="formData" :config="formConfig" label-width="120px">
         <ElButton @click="submit">
             提交
         </ElButton>
@@ -79,8 +79,10 @@ JSON 配置 ──► 适配层解析 ──► Element UI 组件
 
 <script setup>
 import { defineOption, HForm } from '@xiaohaih/json-form-el';
-import { ref } from 'vue';
+import { Autocomplete as ElAutocomplete } from 'element-ui';
+import { h, ref } from 'vue';
 
+const formRef = ref();
 const formData = ref({
     username: '',
     email: '',
@@ -102,7 +104,30 @@ const formConfig = defineOption([
         field: 'email',
         t: 'input',
         label: '邮箱',
-        placeholder: '请输入邮箱',
+        placeholder: '请输入邮箱账号并选择后缀',
+        rules: [{ pattern: /^[\w%+-]+(?:\.[\w%+-]+)*@(?:qq|163|gmail|2925|168)\.com$/i, message: '仅支持 qq.com、163.com、gmail.com、2925.com、168.com 邮箱', trigger: ['blur', 'change'] }],
+        slots: {
+            default: ({ props, plain }) => ({
+                render: () => h(ElAutocomplete, {
+                    props: {
+                        value: plain.checked.value,
+                        placeholder: props.placeholder,
+                        disabled: props.disabled || plain.globalDisabled.value,
+                        readonly: props.readonly || plain.globalReadonly.value,
+                        triggerOnFocus: false,
+                        debounce: 0,
+                        fetchSuggestions(value, callback) {
+                            const [name, domain = '', ...extra] = value.split('@');
+                            const validName = /^[\w.%+-]+$/.test(name) && !name.startsWith('.') && !name.endsWith('.') && !name.includes('..');
+                            callback(validName && !extra.length
+                                ? ['qq.com', '163.com', 'gmail.com', '2925.com', '168.com'].filter((item) => item.startsWith(domain.toLowerCase())).map((item) => ({ value: `${name}@${item}` }))
+                                : []);
+                        },
+                    },
+                    on: { input: (value) => plain.change(value) },
+                }),
+            }),
+        },
     },
     {
         field: 'password',
@@ -118,8 +143,9 @@ function handleInput(data) {
     formData.value = data;
 }
 
-function submit() {
-    console.log('提交数据:', formData.value);
+async function submit() {
+    const valid = await formRef.value.validate().then(() => true, () => false);
+    if (valid) console.warn('提交数据:', formData.value);
 }
 </script>
 ```
@@ -180,7 +206,7 @@ const formConfig = defineOption({
 
 ### defineOption
 
-用于创建响应式表单配置的函数。
+用于创建响应式表单配置的函数
 
 - 推荐用数组形式, 能推断出子级 `config` 下的字段, 且通过函数返回配置值时, 不主动声明泛型参数时, `typescript` 也不会报错
 - 数组形式定义配置项时, 如果声明报错, 可以试试在数组后加上 `const`(深层 `config` 是函数形式返回时会出现这种声明报错) -> `defineOption([{}, ...config] as const)`
@@ -526,17 +552,40 @@ const formConfig = defineOption([
 ### 动态属性
 
 ```typescript
+import { Autocomplete as ElAutocomplete } from 'element-ui';
+import { h } from 'vue';
+
 const formConfig = defineOption(({ query }) => [
     {
         field: 'email',
         t: 'input',
         label: '邮箱',
-        placeholder: '请输入邮箱',
-        // 静态属性
         clearable: true,
-        // 动态属性，根据表单其他字段的值动态设置
         disabled: !query.username,
-        placeholder: query.username ? '请输入邮箱' : '请先输入用户名',
+        placeholder: query.username ? '请输入邮箱账号并选择后缀' : '请先输入用户名',
+        rules: [{ pattern: /^[\w%+-]+(?:\.[\w%+-]+)*@(?:qq|163|gmail|2925|168)\.com$/i, message: '仅支持 qq.com、163.com、gmail.com、2925.com、168.com 邮箱', trigger: ['blur', 'change'] }],
+        slots: {
+            default: ({ props, plain }) => ({
+                render: () => h(ElAutocomplete, {
+                    props: {
+                        value: plain.checked.value,
+                        placeholder: props.placeholder,
+                        disabled: props.disabled || plain.globalDisabled.value,
+                        readonly: props.readonly || plain.globalReadonly.value,
+                        triggerOnFocus: false,
+                        debounce: 0,
+                        fetchSuggestions(value, callback) {
+                            const [name, domain = '', ...extra] = value.split('@');
+                            const validName = /^[\w.%+-]+$/.test(name) && !name.startsWith('.') && !name.endsWith('.') && !name.includes('..');
+                            callback(validName && !extra.length
+                                ? ['qq.com', '163.com', 'gmail.com', '2925.com', '168.com'].filter((item) => item.startsWith(domain.toLowerCase())).map((item) => ({ value: `${name}@${item}` }))
+                                : []);
+                        },
+                    },
+                    on: { input: (value) => plain.change(value) },
+                }),
+            }),
+        },
     },
 ]);
 ```
@@ -600,6 +649,9 @@ const formConfig = defineOption([
 ### 表单分组
 
 ```typescript
+import { Autocomplete as ElAutocomplete } from 'element-ui';
+import { h } from 'vue';
+
 const formConfig = defineOption([
     {
         field: 'userInfo',
@@ -615,6 +667,30 @@ const formConfig = defineOption([
                 field: 'email',
                 t: 'input',
                 label: '邮箱',
+                placeholder: '请输入邮箱账号并选择后缀',
+                rules: [{ pattern: /^[\w%+-]+(?:\.[\w%+-]+)*@(?:qq|163|gmail|2925|168)\.com$/i, message: '仅支持 qq.com、163.com、gmail.com、2925.com、168.com 邮箱', trigger: ['blur', 'change'] }],
+                slots: {
+                    default: ({ props, plain }) => ({
+                        render: () => h(ElAutocomplete, {
+                            props: {
+                                value: plain.checked.value,
+                                placeholder: props.placeholder,
+                                disabled: props.disabled || plain.globalDisabled.value,
+                                readonly: props.readonly || plain.globalReadonly.value,
+                                triggerOnFocus: false,
+                                debounce: 0,
+                                fetchSuggestions(value, callback) {
+                                    const [name, domain = '', ...extra] = value.split('@');
+                                    const validName = /^[\w.%+-]+$/.test(name) && !name.startsWith('.') && !name.endsWith('.') && !name.includes('..');
+                                    callback(validName && !extra.length
+                                        ? ['qq.com', '163.com', 'gmail.com', '2925.com', '168.com'].filter((item) => item.startsWith(domain.toLowerCase())).map((item) => ({ value: `${name}@${item}` }))
+                                        : []);
+                                },
+                            },
+                            on: { input: (value) => plain.change(value) },
+                        }),
+                    }),
+                },
             },
         ],
     },
@@ -744,7 +820,7 @@ packages/element-ui/
 ### 添加新组件
 
 1. 在 `components/` 目录下创建组件目录
-2. 实现组件逻辑，继承基础属性
+2. 实现组件逻辑, 继承基础属性
 3. 在 `components/index.ts` 中导出
 4. 更新文档和示例
 
@@ -761,7 +837,7 @@ import '@xiaohaih/json-form-el/dist/style.css';
 
 ## 🤝 贡献
 
-欢迎提交 Issue 和 Pull Request！
+欢迎提交 Issue 和 Pull Request!
 
 ## 📄 许可证
 
