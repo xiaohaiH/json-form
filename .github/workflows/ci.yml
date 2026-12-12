@@ -87,8 +87,12 @@ jobs:
             # - name: build
             #   run: pnpm switch3
             # 对示例包进行打包
-            - name: build-example-vant-vue3
+            - name: build Vant documentation
               run: pnpm build:docs:vant-v3
+
+            # 独立示例与文档站分别构建, 保持各自的资源路径
+            - name: build Vant example application
+              run: pnpm build:vant-v3
 
             #     # 要操作的文件
             # - name: copy *.html
@@ -103,11 +107,18 @@ jobs:
             #           *.js
             #           *.css
 
-            - name: copy example-vant-vue3-dist
+            - name: deploy Vant documentation
               uses: JamesIves/github-pages-deploy-action@v4
               with:
                   folder: ./packages/vant/docs/.vitepress/dist/
                   target-folder: ./docs-vant
+                  clean: true
+
+            - name: deploy Vant example application
+              uses: JamesIves/github-pages-deploy-action@v4
+              with:
+                  folder: ./examples/vant-vue3/dist/
+                  target-folder: ./example-vant-vue3
                   clean: true
     # 任务三 - 打包 element-ui 版本文档
     build-example-vue2:
