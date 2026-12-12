@@ -190,11 +190,11 @@ pnpm --filter="@xiaohaih/json-form-core" test
 
 ## 🌟 在线示例
 
-- [Vue3 + ElementPlus 示例](https://xiaohaih.github.io/json-form/example-plus-vue3/index.html)
-- [Vue2 + ElementUI 示例](https://xiaohaih.github.io/json-form/example-el-vue2/index.html)
-- [Vue3 + Vant 示例](https://xiaohaih.github.io/json-form/example-vant-vue3/index.html)
-- [ElementPlus 文档](https://xiaohaih.github.io/json-form/docs-plus/index.html)
-- [Vant 文档](https://xiaohaih.github.io/json-form/docs-vant/index.html)
+| 适配包              | 使用文档                                                          | 可编辑交互示例                                                                 | 独立示例应用                                                                  |
+| ------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Vue 3 + ElementPlus | [文档](https://xiaohaih.github.io/json-form/docs-plus/index.html) | [在线编辑](https://xiaohaih.github.io/json-form/docs-plus/examples/index.html) | [示例应用](https://xiaohaih.github.io/json-form/example-plus-vue3/index.html) |
+| Vue 2 + ElementUI   | [文档](https://xiaohaih.github.io/json-form/docs-el/index.html)   | [在线编辑](https://xiaohaih.github.io/json-form/docs-el/examples/index.html)   | [示例应用](https://xiaohaih.github.io/json-form/example-el-vue2/index.html)   |
+| Vue 3 + Vant        | [文档](https://xiaohaih.github.io/json-form/docs-vant/index.html) | [在线编辑](https://xiaohaih.github.io/json-form/docs-vant/examples/index.html) | [示例应用](https://xiaohaih.github.io/json-form/example-vant-vue3/index.html) |
 
 ## 📊 版本对比
 

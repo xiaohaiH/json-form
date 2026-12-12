@@ -270,4 +270,6 @@ ISC License
 - [ElementPlus 适配](https://github.com/xiaohaih/json-form/tree/master/packages/element-plus)
 - [ElementUI 适配](https://github.com/xiaohaih/json-form/tree/master/packages/element-ui)
 - [Vant 适配](https://github.com/xiaohaih/json-form/tree/master/packages/vant)
-- [使用示例](https://github.com/xiaohaih/json-form/tree/master/examples)
+- [独立示例应用源码](https://github.com/xiaohaih/json-form/tree/master/examples)
+
+Core 不提供 UI, 可通过适配包的交互示例体验表单配置和字段联动: [ElementPlus](https://xiaohaih.github.io/json-form/docs-plus/examples/index.html)、[ElementUI](https://xiaohaih.github.io/json-form/docs-el/examples/index.html)、[Vant](https://xiaohaih.github.io/json-form/docs-vant/examples/index.html)

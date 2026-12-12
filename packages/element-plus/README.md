@@ -17,9 +17,11 @@
 - 🚀 **开箱即用**: 无需额外配置, 开箱即用
 - 🎪 **Vue 3 原生**: 基于 Vue 3 Composition API
 
-## 📚 在线文档
+## 📚 文档与示例
 
-- [Element Plus 版本文档](https://xiaohaih.github.io/json-form/docs-plus/index.html)
+- [使用文档](https://xiaohaih.github.io/json-form/docs-plus/index.html)
+- [可编辑交互示例](https://xiaohaih.github.io/json-form/docs-plus/examples/index.html)
+- [独立示例应用](https://xiaohaih.github.io/json-form/example-plus-vue3/index.html)
 
 第一次接入请从文档的[简介](https://xiaohaih.github.io/json-form/docs-plus/options/guide/introduction.html)和[快速上手](https://xiaohaih.github.io/json-form/docs-plus/options/guide/quick-start.html)开始; 其中包含可直接运行的最小表单示例
 
@@ -831,10 +833,6 @@ packages/element-plus/
 2. 实现组件逻辑, 继承基础属性
 3. 在 `components/index.ts` 中导出
 4. 更新文档和示例
-
-## 🌟 在线示例
-
-- [Vue 3 + Element Plus 示例](https://xiaohaih.github.io/json-form/example-plus-vue3/index.html)
 
 ## 🤝 贡献
 

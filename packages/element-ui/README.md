@@ -16,6 +16,12 @@
 - 📱 **响应式**: 支持响应式表单配置
 - 🚀 **开箱即用**: 无需额外配置, 开箱即用
 
+## 📚 文档与示例
+
+- [使用文档](https://xiaohaih.github.io/json-form/docs-el/index.html)
+- [可编辑交互示例](https://xiaohaih.github.io/json-form/docs-el/examples/index.html)
+- [独立示例应用](https://xiaohaih.github.io/json-form/example-el-vue2/index.html)
+
 ## 📦 安装
 
 ```bash
@@ -830,10 +836,6 @@ packages/element-ui/
 import '@xiaohaih/json-form-el/dist/style.css';
 // 自定义样式覆盖
 ```
-
-## 🌟 在线示例
-
-- [Vue 2 + Element UI 示例](https://xiaohaih.github.io/json-form/example-el-vue2/index.html)
 
 ## 🤝 贡献
 

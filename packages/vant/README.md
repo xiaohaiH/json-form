@@ -9,7 +9,7 @@
 
 - [使用文档](https://xiaohaih.github.io/json-form/docs-vant/index.html)
 - [可编辑交互示例](https://xiaohaih.github.io/json-form/docs-vant/examples/index.html)
-- [示例应用](https://xiaohaih.github.io/json-form/example-vant-vue3/index.html)
+- [独立示例应用](https://xiaohaih.github.io/json-form/example-vant-vue3/index.html)
 
 文档交互预览使用 Vant 4; 包保留部分 Vant 3 兼容入口, 不意味着 Vant 4 新组件可以在 Vant 3 中运行; Vant 2 不在本包的支持范围
 
