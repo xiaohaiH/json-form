@@ -45,13 +45,13 @@ import UploadAndRenderSource from '../vue-components/examples/upload-and-render.
 
 [查看插槽说明](/options/guide/form#插槽)
 
-## 通用字段属性示例
+## 通用字段属性 (Props) 示例
 
 通过字段配置设置默认值与下拉选项
 
 <SfcPlayground :source="SharedPropsSource" anchor-id="examples-shared-props-sfc-source" />
 
-[查看通用字段属性](/options/shares/share-props)
+[查看通用字段属性 (Props)](/options/shares/share-props)
 
 ## 字段插槽扩展示例
 
@@ -59,7 +59,7 @@ import UploadAndRenderSource from '../vue-components/examples/upload-and-render.
 
 <SfcPlayground :source="SharedSlotsSource" anchor-id="examples-shared-slots-sfc-source" />
 
-[查看通用字段插槽](/options/shares/share-slots)
+[查看通用字段插槽 (Slots)](/options/shares/share-slots)
 
 ## 输入辅助
 
@@ -103,7 +103,7 @@ import UploadAndRenderSource from '../vue-components/examples/upload-and-render.
 
 ## 上传与自定义渲染
 
-上传控件与 CustomRender 的最小可运行配置
+方形虚线入口选择图片并预览; 会议室资源卡片支持搜索、确认、更换、移除、校验和重置, 展示对象字段的完整交互
 
 <SfcPlayground :source="UploadAndRenderSource" anchor-id="examples-upload-and-render-sfc-source" />
 
