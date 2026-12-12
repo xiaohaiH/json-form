@@ -1,75 +1,77 @@
-# 共享 Props
+# 通用字段属性 (Props)
 
-所有表单项组件共享以下公共属性。
+本文说明字段配置共用的 core 能力及 Vant Field 属性; 路径保持 `/options/shares/share-props`, 不修改公共 API 名称
 
-## 通用属性
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/shared-props.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| field | `string` | - | 提交的字段名 |
-| t | `string` | - | 组件类型标识 |
-| label | `string` | - | 输入框左侧文本 |
-| placeholder | `string` | - | 输入框的提示文字 |
-| defaultValue | `any` | - | 默认值 |
-| required | `boolean` | `false` | 是否必填 |
-| rules | `Rule[]` | - | 校验规则 |
-| disabled | `boolean` | `undefined` | 是否禁用 |
-| readonly | `boolean` | `undefined` | 是否只读 |
-| hide | `boolean` | `undefined` | 是否隐藏表单项（v-if 隐藏 form-item） |
-| clearable | `boolean` | `true` | 是否显示清除按钮 |
-| slots | `CommonSlots` | - | 组件自身的插槽 |
+## 基本用法
 
-## 数据源属性
+<SfcPlayground :source="Source" anchor-id="shared-props-sfc-source" />
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| options | `any[]` | - | 数据源 |
-| getOptions | `(cb, query) => void` | - | 获取数据源的方法（异步） |
+## 字段与值
 
-## 依赖属性
+| 属性                        | 说明                                                                   |
+| --------------------------- | ---------------------------------------------------------------------- |
+| `field`                     | `model` 中的字段名, 支持 `user.name` 这样的点路径                      |
+| `fields`                    | 将数组值映射至多个字段; 应与组件的数据形状一致                         |
+| `as`                        | 重写配置对应的字段, 不等同于改变显示标签                               |
+| `t`                         | 组件标识, 可用值见左侧组件页                                           |
+| `initialValue`              | 外部值为 `null` 或 `undefined` 时的初始值, 重置时优先于 `defaultValue` |
+| `defaultValue`              | 字段为空时采用的默认值                                                 |
+| `emptyValues`、`emptyValue` | 控制空值识别与转换, 沿用 core 约定                                     |
+| `disabled`、`readonly`      | 字段级禁用、只读; 底层控件是否可操作还取决于其实际实现                 |
+| `hide`                      | 常规字段通过 `v-if` 隐藏; 分组与无 Field 的自定义内容按其页面说明处理  |
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| depend | `boolean` | - | 是否开启依赖 |
-| dependFields | `string \| string[]` | - | 依赖的字段名 |
+布局用 `group`、`cell-group` 不需要为了凑字段而虚构 `field`; 动态数组分组则必须绑定实际数组字段
 
-## 插槽属性
+## 数据源
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| slots | `CommonSlots` | - | 组件自身的插槽 |
-| itemSlots | `Record<string, any>` | - | 表单项插槽 |
+- `options`: 静态数据源; 普通字段默认为数组, Area 使用行政区划映射对象
+- `getOptions(callback, query, context)`: 获取异步选项, 可通过 `callback(data)` 或 Promise 返回数组提供结果, 不要同时使用两种返回通道
+- `depend`、`dependFields`: 依赖值变化时清空当前字段并按约定重新获取选项
+- `optionsDepend`、`optionsDependFields`: 依赖其他字段的数据源变化
+- `resetByDependValueChange`: 控制依赖变化时是否重置字段, 默认 `true`
 
-## 内容属性
+Picker 的选项是 `{ text, value }`, RadioGroup 和 CheckboxGroup 默认是 `{ label, value }`; 不能把同一种数据结构不加转换地传给全部控件
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| contentProps | `Record<string, any>` | - | 表单组件属性（直接传递给 Vant 组件），与 FormItem Prop 冲突的属性 |
+## Vant Field 属性与校验
 
-## 继承的 Vant Field 属性
+`label`、`placeholder`、`rules`、`required`、`labelWidth`、`inputAlign` 等由组件透传给 Vant Field; `required` 用于显示必填标记, 真正阻止提交需配置 `rules`
 
-所有表单项组件都继承了 Vant `Field` 组件的属性，包括但不限于：
+```ts
+import { defineOption } from '@xiaohaih/json-form-vant';
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| name | `string` | - | 字段名 |
-| label | `string` | - | 输入框左侧文本 |
-| placeholder | `string` | - | 输入框占位提示文字 |
-| disabled | `boolean` | `false` | 是否禁用 |
-| readonly | `boolean` | `false` | 是否只读 |
-| clearable | `boolean` | `true` | 是否显示清除按钮 |
-| is-link | `boolean` | `false` | 是否展示右侧箭头并开启点击反馈 |
-| required | `boolean` | `false` | 是否显示必填星号 |
-| rules | `FieldRule[]` | - | 校验规则 |
-| label-class | `string \| Array \| object` | - | 左侧文本额外类名 |
-| label-width | `string \| number` | - | 左侧文本宽度 |
-| label-align | `string` | - | 左侧文本对齐方式 |
-| input-align | `string` | - | 输入框对齐方式 |
-| error-message | `string` | - | 底部错误提示文案 |
-| error-message-align | `string` | - | 底部错误提示文案对齐方式 |
-| colon | `boolean` | `false` | 是否在 label 后面添加冒号 |
-| show-word-limit | `boolean` | `false` | 是否显示字数统计 |
-| maxlength | `number \| string` | - | 输入的最大字符数 |
-| autosize | `boolean \| { maxHeight: number; minHeight: number }` | `false` | 是否自适应内容高度 |
+const config = defineOption([
+    {
+        field: 'name',
+        t: 'input',
+        label: '姓名',
+        placeholder: '请输入姓名',
+        debounceTime: 0,
+        rules: [{ required: true, message: '请输入姓名', trigger: 'onBlur' }],
+    },
+]);
+```
 
-更多属性请参考 [Vant Field 组件文档](https://vant.pro/vant/#/zh-CN/field)。
+Vant 规则触发器使用 `onBlur`、`onChange`、`onSubmit`, 不是 ElementPlus 的 `blur`、`change`; 选填项使用正则时可设置 `validateEmpty: false` 放行空值
+
+## 底层控件的属性与事件
+
+Vant 适配层没有覆盖所有控件的统一 `contentProps`、`itemSlots` 接口, 不能照搬 ElementPlus 配置
+
+- Picker: `pickerProps`、`pickerOn`、`pickerSlots`
+- CheckboxGroup: `checkboxGroupProps` 与单项 `checkboxProps` 等
+- Stepper: `stepperProps`、`stepperOn`、`stepperSlots`
+- Upload: `uploadProps`、`uploadOn`、`uploadSlots`
+- DynamicGroup 的 `contentProps` 仅作用于每行 DOM 容器
+
+使用各组件实际声明的专属属性; 详见组件页与 [通用字段插槽](./share-slots.md)
+
+## 相关文档
+
+- [HForm](../guide/form.md)
+- [示例汇总](/examples/index)
+- [进阶组合式 API](../advanced/composables.md)

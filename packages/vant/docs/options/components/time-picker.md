@@ -1,94 +1,51 @@
-# TimePicker 时间选择器
+# TimePicker 时间选择
 
-时间选择组件，基于 Vant `TimePicker` + `Popup` + `Field` 组件实现。
+封装 Vant 4 TimePicker、Popup 和 Field
 
-## 类型标识
+## 适用场景
 
-- `t: 'time-picker'`
+使用 `t: 'time-picker'` 选择小时、分钟或秒; 日期时间一起选择使用 [DateTimePickerGroup](./date-time-picker-group.md)
 
-## 额外 Props
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/date-controls.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| timePickerProps | `Partial<TimePickerProps>` | - | VanTimePicker 组件的属性 |
-| timePickerOn | `object` | `{}` | VanTimePicker 组件的事件 |
-| timePickerSlots | `TimePickerSlots` | - | VanTimePicker 组件的插槽 |
-| isLink | `boolean` | `true` | 是否展示右侧箭头并开启点击反馈 |
-| onRowClick | `(option, ev) => void` | - | 点击事件，传递此事件时会忽略内部打开弹窗操作 |
-| separator | `string` | `':'` | 时间分隔符 |
-| format | `(option, separator) => any` | - | 对值进行格式化 - 显示在页面上的值 |
-| valueFormat | `(option, separator) => any` | - | 对值进行格式化 - 提交值 |
-| valueUnformat | `(option, separator) => string[]` | - | 取消值的格式化 - 给 VanTimePicker 的值 |
-| valueTrigger | `'change' \| 'confirm' \| 'cancel'` | `'confirm'` | 值触发方式 |
-| popupProps | `Partial<PopupProps>` | - | 弹窗组件的属性 |
-| popupOn | `object` | `{}` | 弹窗组件的事件 |
+## 基本用法
 
-### TimePickerSlots
+<SfcPlayground :source="Source" :min-height="380" anchor-id="time-picker-sfc-source" />
 
-| 插槽名 | 绑定值 | 描述 |
-| :--- | :--- | :--- |
-| toolbar | `CommonSlotsProps` | 自定义整个顶部栏的内容 |
-| title | `CommonSlotsProps` | 自定义标题内容 |
-| confirm | `CommonSlotsProps` | 自定义确认按钮内容 |
-| cancel | `CommonSlotsProps` | 自定义取消按钮内容 |
-| option | `{ option, index } & CommonSlotsProps` | 自定义选项内容 |
-| columnsTop | `CommonSlotsProps` | 自定义选项上方内容 |
-| columnsBottom | `CommonSlotsProps` | 自定义选项下方内容 |
+默认值形如 `'09:30'`, 通过 `timePickerProps.columnsType` 控制需要的列, 例如 `['hour', 'minute']`
 
-## Slots
+## Props
 
-支持所有 [CommonSlots](/options/shares/share-slots) 插槽。
+原生接口见 [Vant TimePicker](https://vant.pro/vant/#/zh-CN/time-picker), 字段通用配置见 [通用字段属性](../shares/share-props.md)
 
-## 示例
+| 属性                                  | 默认值或说明               |
+| ------------------------------------- | -------------------------- |
+| `timePickerProps`、`timePickerOn`     | TimePicker 属性与事件      |
+| `separator`                           | 默认 `:`                   |
+| `format(parts, separator)`            | 显示格式, 默认连接数组     |
+| `valueFormat(parts, separator)`       | 提交值格式, 默认连接数组   |
+| `valueUnformat(value, separator)`     | 还原选择器需要的字符串数组 |
+| `valueTrigger`                        | 默认 `confirm`             |
+| `isLink`                              | 默认 `true`                |
+| `popupProps`、`popupOn`、`onRowClick` | 弹窗配置与自定义打开操作   |
 
-### 基础用法
+## 插槽
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'meetingTime',
-        t: 'time-picker',
-        label: '会议时间',
-        placeholder: '选择时间',
-        timePickerProps: {
-            title: '选择时间',
-        },
-    },
-]);
-```
+`timePickerSlots` 透传标题、工具栏、按钮和选项等 Vant TimePicker 插槽; Field 的通用 `slots` 不应覆盖内部弹窗所用的 `extra`
 
-### 自定义时间范围
+## 进阶示例
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'startTime',
-        t: 'time-picker',
-        label: '开始时间',
-        timePickerProps: {
-            minHour: 8,
-            maxHour: 18,
-            minMinute: 0,
-            maxMinute: 59,
-        },
-    },
-]);
-```
+加入 `'second'` 列后初始值也需包含秒, 例如 `'09:30:00'`; 自定义提交格式时同时配置逆向还原函数
 
-### 自定义格式化
+## 注意事项
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'time',
-        t: 'time-picker',
-        label: '时间',
-        format: (option, separator) => {
-            return `${option[0]}时${option[1]}分`;
-        },
-        valueFormat: (option, separator) => {
-            return option.join(':');
-        },
-    },
-]);
-```
+不是原生 Date 或 ElementPlus 时间组件, 不支持直接套用其格式字符串; 本预览使用 Vant 4
+
+## 相关文档
+
+- [DatePicker](./date-picker.md)
+- [通用字段插槽](../shares/share-slots.md)
+- [示例汇总](/examples/index)

@@ -1,90 +1,46 @@
 # Signature 手写签名
 
-手写签名组件，基于 Vant `Signature` + `Field` 组件实现。
+使用 Vant Signature 生成本地签名图片, 可作为 Field 或独立区域渲染
 
-## 类型标识
+## 适用场景
 
-- `t: 'signature'`
+使用 `t: 'signature'` 收集手写内容; 当前预览采用 Vant 4, 不发送图片至服务器
 
-## 额外 Props
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/signature.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| renderField | `boolean` | `true` | 是否渲染 VanField 组件 |
-| signatureProps | `Partial<SignatureProps>` | - | VanSignature 组件的属性 |
-| signatureOn | `object` | `{}` | VanSignature 组件的事件 |
-| signatureSlots | `SignatureSlots` | - | VanSignature 组件的插槽 |
-| submitAtEnd | `boolean` | `true` | 是否在结束签名时触发一次提交事件（需要 vant >= 4.8.6） |
-| valueFormat | `(option) => any \| Promise<any>` | - | 对提交的数据进行处理 |
-| format | `(option) => string` | - | 当需要作为图片回显时的处理函数 |
+## 基本用法
 
-### SignatureSlots
+<SfcPlayground :source="Source" anchor-id="signature-sfc-source" />
 
-| 插槽名 | 绑定值 | 描述 |
-| :--- | :--- | :--- |
-| tips | `CommonSlotsProps` | 自定义提示文案 |
+## Props
 
-### SubmitOption
+原生接口见 [Vant Signature](https://vant.pro/vant/#/zh-CN/signature), 字段通用配置见 [通用字段属性](../shares/share-props.md)
 
-| 参数 | 类型 | 描述 |
-| :--- | :--- | :--- |
-| image | `string` | base64 图片数据 |
-| canvas | `string` | canvas 数据 |
+| 属性                                              | 默认值或说明                                        |
+| ------------------------------------------------- | --------------------------------------------------- |
+| `renderField`                                     | 默认 `true`, 设为 `false` 不渲染 Field 包装         |
+| `signatureProps`、`signatureOn`、`signatureSlots` | Vant Signature 的属性、事件与插槽                   |
+| `submitAtEnd`                                     | 默认 `true`, 停笔时自动生成签名, 需要 Vant >= 4.8.6 |
+| `valueFormat(option)`                             | 格式化保存值, 默认保留提交对象, 可返回 Promise      |
+| `format(value)`                                   | 格式化回显的图片地址                                |
 
-## Slots
+## 插槽
 
-支持所有 [CommonSlots](/options/shares/share-slots) 插槽。
+`signatureSlots.tips` 自定义画布提示; 有 Field 包装时可使用通用 `slots`; 配置 `renderField: false` 后不要依赖 Field 插槽
 
-## 示例
+## 进阶示例
 
-### 基础用法
+完整 SFC 用 `valueFormat: ({ image }) => image` 只存图片字符串, 并用 `format` 将该值回显; 这两个转换必须配套, 不应把复杂对象直接作为图片 URL
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'signature',
-        t: 'signature',
-        label: '签名',
-        signatureProps: {
-            penColor: '#1989fa',
-            backgroundColor: '#f5f5f5',
-        },
-    },
-]);
-```
+## 注意事项
 
-### 自定义数据处理
+签名依赖真实 Canvas, 仅通过文档构建不能验证绘制交互; `submitAtEnd` 不等于提交整张表单, 生成图片也不等于完成上传; 隐藏页签或容器宽度变化后应检查画布实际尺寸
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'signature',
-        t: 'signature',
-        label: '签名',
-        valueFormat: (option) => {
-            // 将签名数据转换为 base64 字符串存储
-            return option.image;
-        },
-        format: (option) => {
-            // 回显时直接返回 base64 字符串
-            if (typeof option === 'string') return option;
-            return option.image;
-        },
-    },
-]);
-```
+## 相关文档
 
-### 自定义提示
-
-```tsx
-const formConfig = defineOption([
-    {
-        field: 'signature',
-        t: 'signature',
-        label: '签名',
-        signatureSlots: {
-            tips: () => <div style="color:#999;font-size:12px">请在下方空白区域签名</div>,
-        },
-    },
-]);
-```
+- [Upload](./upload.md)
+- [HForm](../guide/form.md)
+- [示例汇总](/examples/index)

@@ -1,64 +1,46 @@
 # PasswordInput 密码输入框
 
-密码输入框组件，基于 Vant `PasswordInput` + `NumberKeyboard` + `Field` 组件实现。
+将 Vant PasswordInput 与 NumberKeyboard 组合为格子输入
 
-## 类型标识
+## 适用场景
 
-- `t: 'password-input'`
+使用 `t: 'password-input'` 演示固定长度的数字输入; 普通文本密码使用 `input` 并设置 `type: 'password'`
 
-## 额外 Props
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/keyboard-controls.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| passwordInputProps | `Partial<PasswordInputProps>` | - | VanPasswordInput 组件的属性 |
-| passwordInputOn | `object` | `{}` | VanPasswordInput 组件的事件 |
-| numberKeyboardProps | `Partial<NumberKeyboardProps>` | - | VanNumberKeyboard 组件的属性 |
-| numberKeyboardOn | `object` | `{}` | VanNumberKeyboard 组件的事件 |
-| numberKeyboardSlots | `object` | - | VanNumberKeyboard 组件的插槽 |
-| isLink | `boolean` | `true` | 是否展示右侧箭头并开启点击反馈 |
-| onRowClick | `(option, ev) => void` | - | 点击事件，传递此事件时会忽略内部打开弹窗操作 |
+## 基本用法
 
-## Slots
+<SfcPlayground :source="Source" :min-height="420" anchor-id="password-input-sfc-source" />
 
-支持所有 [CommonSlots](/options/shares/share-slots) 插槽。
+密码格仅遮蔽显示, 不会加密表单中的原始值
 
-## 示例
+## Props
 
-### 基础用法
+原生接口见 [Vant PasswordInput](https://vant.pro/vant/#/zh-CN/password-input) 和 [NumberKeyboard](https://vant.pro/vant/#/zh-CN/number-keyboard)
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'payPassword',
-        t: 'password-input',
-        label: '支付密码',
-        placeholder: '点击输入支付密码',
-        passwordInputProps: {
-            length: 6,
-            gutter: 10,
-        },
-    },
-]);
-```
+| 属性                                      | 说明                                                  |
+| ----------------------------------------- | ----------------------------------------------------- |
+| `passwordInputProps`、`passwordInputOn`   | PasswordInput 属性与事件, 长度默认按 Vant 的 6 位处理 |
+| `numberKeyboardProps`、`numberKeyboardOn` | 键盘配置与事件, 建议 `maxlength` 与格子长度一致       |
+| `onRowClick`                              | 接收 `{ open, close }` 与点击事件, 替代默认弹出操作   |
 
-### 自定义密码框样式
+## 插槽
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'password',
-        t: 'password-input',
-        label: '密码',
-        passwordInputProps: {
-            length: 4,
-            gutter: 8,
-            mask: true,
-            focused: false,
-        },
-        numberKeyboardProps: {
-            theme: 'custom',
-            extraKey: '.',
-        },
-    },
-]);
-```
+Field 使用 `slots`; 两个控件分别使用 `passwordInputSlots`、`numberKeyboardSlots`, 不覆盖内部 `input` 或 `extra` 才能保留内置组合
+
+## 进阶示例
+
+四位输入需要同时设置 `passwordInputProps: { length: 4 }`、`numberKeyboardProps: { maxlength: 4 }`; 规则可校验字符串长度
+
+## 注意事项
+
+达到指定长度时收起键盘, 但每次输入都会同步值, 不能把键盘收起当作业务校验通过; 不存储真实敏感凭据到演示代码
+
+## 相关文档
+
+- [NumberKeyboard](./number-keyboard.md)
+- [Input](./input.md)
+- [示例汇总](/examples/index)

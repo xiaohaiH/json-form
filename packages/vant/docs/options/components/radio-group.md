@@ -1,88 +1,53 @@
 # RadioGroup 单选框组
 
-单选框组组件，基于 Vant `RadioGroup` + `Radio` + `Field` 组件实现。
+将 Vant RadioGroup 与选项列表组合成一个表单字段
 
-## 类型标识
+## 适用场景
 
-- `t: 'radio-group'`
+常规单选表单优先使用 `t: 'radio-group'`, 例如配送方式、性别和状态; 不需要手动维护 Vant RadioGroup 上下文
 
-## 额外 Props
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/choice-controls.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| label | `string` | - | 输入框左侧文本 |
-| radioGroupProps | `Partial<RadioGroupProps>` | - | VanRadioGroup 组件的属性 |
-| radioGroupOn | `object` | `{}` | VanRadioGroup 组件的事件 |
-| labelKey | `string` | `'label'` | 显示的标签 |
-| valueKey | `string` | `'value'` | 提交的值 |
-| cancelable | `boolean` | - | 是否可取消选中 |
-| radioProps | `Partial<RadioProps>` | - | VanRadio 组件的属性 |
-| radioOn | `object` | `{}` | VanRadio 组件的事件 |
-| radioSlots | `RadioSlots` | - | VanRadio 组件的插槽 |
+## 基本用法
 
-### RadioSlots
+<SfcPlayground :source="Source" anchor-id="radio-group-sfc-source" />
 
-| 插槽名 | 绑定值 | 描述 |
-| :--- | :--- | :--- |
-| default | `{ checked, disabled, item } & CommonSlotsProps` | 自定义文本 |
-| icon | `{ checked, disabled, item } & CommonSlotsProps` | 自定义图标 |
+```ts
+import { defineOption } from '@xiaohaih/json-form-vant';
 
-## Slots
-
-支持所有 [CommonSlots](/options/shares/share-slots) 插槽。
-
-## 示例
-
-### 基础用法
-
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'gender',
-        t: 'radio-group',
-        label: '性别',
-        options: [
-            { label: '男', value: 'male' },
-            { label: '女', value: 'female' },
-        ],
-    },
+const config = defineOption([
+    { field: 'delivery', t: 'radio-group', label: '配送', options: [{ label: '快递', value: 'express' }, { label: '自提', value: 'pickup' }] },
 ]);
 ```
 
-### 自定义选项键名
+## Props
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'status',
-        t: 'radio-group',
-        label: '状态',
-        labelKey: 'name',
-        valueKey: 'id',
-        options: [
-            { name: '启用', id: 1 },
-            { name: '禁用', id: 0 },
-        ],
-    },
-]);
-```
+原生接口见 [Vant RadioGroup](https://vant.pro/vant/#/zh-CN/radio), 字段通用配置见 [通用字段属性](../shares/share-props.md)
 
-### 自定义选项插槽
+| 属性                              | 说明                                                   |
+| --------------------------------- | ------------------------------------------------------ |
+| `labelKey`、`valueKey`            | 默认 `label`、`value`                                  |
+| `radioGroupProps`、`radioGroupOn` | 底层 RadioGroup 的属性与事件                           |
+| `radioProps`、`radioOn`           | 每个 Radio 的属性与事件                                |
+| `cancelable`                      | 适配层的可取消选择声明, 当前具体行为以底层事件支持为准 |
 
-```tsx
-const formConfig = defineOption([
-    {
-        field: 'gender',
-        t: 'radio-group',
-        label: '性别',
-        options: genderList,
-        radioSlots: {
-            icon: ({ checked, item }) => (
-                checked
-                    ? <VanIcon name="success" color="#1989fa" />
-                    : <VanIcon name="circle" />
-            ),
-        },
-    },
-]);
-```
+## 插槽
+
+Field 使用 `slots`; 单个选项使用 `radioSlots`, 参数附加 `item`; 不存在统一的 `itemSlots` 配置
+
+## 进阶示例
+
+使用 `radioGroupProps: { direction: 'horizontal' }` 横向排列; 选项为 `{ name, id }` 时显式设置 `labelKey: 'name'` 与 `valueKey: 'id'`
+
+## 注意事项
+
+值为单个标识, 不是数组; 选项与 Picker 的 `{ text, value }` 结构不同
+
+## 相关文档
+
+- [Radio](./radio.md)
+- [通用字段插槽](../shares/share-slots.md)
+- [示例汇总](/examples/index)

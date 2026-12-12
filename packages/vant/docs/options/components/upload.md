@@ -1,124 +1,48 @@
-# Upload 文件上传
+# Upload 文件读取与上传
 
-文件上传组件，基于 Vant `Uploader` + `Field` 组件实现。
+以 Vant Uploader 提供选择、本地预览和可选上传回调
 
-## 类型标识
+## 适用场景
 
-- `t: 'upload'`
+使用 `t: 'upload'` 选择图片或文件; 当前预览只读取本地图片, 不发送请求
 
-## 额外 Props
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/upload-and-render.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| uploadProps | `Partial<UploaderProps>` | - | VanUploader 组件的属性 |
-| uploadOn | `object` | `{}` | VanUploader 组件的事件 |
-| uploadSlots | `UploadSlots` | - | VanUploader 组件的插槽 |
-| afterRead | `(file, detail, option) => void` | - | 文件读取完毕后执行的回调 |
-| uploadRequest | `(option) => Promise<any> \| void` | - | 文件上传方法 |
-| uploadingMessage | `string \| Function` | `'上传中'` | 上传中的提示 |
-| failedMessage | `string \| Function` | - | 失败的提示 |
+## 基本用法
 
-### UploadSlots
+<SfcPlayground :source="Source" anchor-id="upload-sfc-source" />
 
-| 插槽名 | 绑定值 | 描述 |
-| :--- | :--- | :--- |
-| default | `CommonSlotsProps` | 自定义上传区域 |
-| previewDelete | `CommonSlotsProps` | 自定义删除按钮 |
-| previewCover | `{ item } & CommonSlotsProps` | 自定义覆盖在预览区域上方的内容 |
+## Props
 
-### UploadOption
+原生接口见 [Vant Uploader](https://vant.pro/vant/#/zh-CN/uploader), 字段通用配置见 [通用字段属性](../shares/share-props.md)
 
-| 参数 | 类型 | 描述 |
-| :--- | :--- | :--- |
-| file | `FileInfo` | 当前选中的第一个文件 |
-| files | `FileInfo[]` | 多选时所有文件 |
-| success | `(file, res) => void` | 成功回调 |
-| fail | `(file, res) => void` | 失败回调 |
+| 属性                              | 说明                                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------- |
+| `uploadProps`、`uploadOn`         | Uploader 属性与事件; `accept`、`maxCount`、`beforeRead`、`maxSize` 等属于这一层 |
+| `afterRead(file, detail, option)` | 文件读取后的回调, 第三个参数为适配层的上传操作对象                              |
+| `uploadRequest(option)`           | 可选上传方法, 可返回 Promise 或使用 `success`、`fail`                           |
+| `uploadingMessage`                | 默认 `上传中`, 支持字符串或函数                                                 |
+| `failedMessage`                   | 上传失败提示, 支持字符串或函数                                                  |
 
-## Slots
+`option` 包含 `file`、`files`、`success`、`fail`; 业务应选择一种完成通道, 避免重复结束同一次上传
 
-支持所有 [CommonSlots](/options/shares/share-slots) 插槽。
+## 插槽
 
-## 示例
+`uploadSlots.default` 自定义选择区域, `previewDelete` 自定义删除按钮, `previewCover` 自定义预览覆盖层; Field 使用 `slots`
 
-### 基础用法
+## 进阶示例
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'files',
-        t: 'upload',
-        label: '附件',
-        uploadProps: {
-            multiple: true,
-            maxCount: 5,
-            accept: '.jpg,.jpeg,.png,.gif',
-        },
-    },
-]);
-```
+完整 SFC 使用 `uploadProps.beforeRead` 同时限制 MIME 类型与大小; 只有 `accept` 不能确保文件合法, 服务端仍需独立验证; 接入真实请求时在 `uploadRequest` 实现业务接口, 不把文件读取等同于上传完成
 
-### 自定义上传请求
+## 注意事项
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'files',
-        t: 'upload',
-        label: '附件',
-        uploadRequest: ({ file, files, success, fail }) => {
-            const formData = new FormData();
-            formData.append('file', file.file as Blob);
-            fetch('/api/upload', {
-                method: 'POST',
-                body: formData,
-            })
-                .then(res => res.json())
-                .then(res => {
-                    file.url = res.url;
-                    success(file, res);
-                })
-                .catch(err => fail(file, err));
-        },
-    },
-]);
-```
+字段值是文件列表, 不是单个 URL; 服务器响应可通过文件项的 `response` 保存; 不在文档写死真实上传地址或密钥
 
-### 图片预览模式
+## 相关文档
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'images',
-        t: 'upload',
-        label: '图片',
-        uploadProps: {
-            multiple: true,
-            maxCount: 9,
-            uploadIcon: 'photograph',
-        },
-        afterRead: (file, detail, option) => {
-            console.log('文件已读取:', file);
-        },
-    },
-]);
-```
-
-### 自定义上传区域
-
-```tsx
-const formConfig = defineOption([
-    {
-        field: 'files',
-        t: 'upload',
-        label: '附件',
-        uploadSlots: {
-            default: () => (
-                <VanButton icon="plus" type="primary">
-                    上传文件
-                </VanButton>
-            ),
-        },
-    },
-]);
-```
+- [CustomRender](./custom-render.md)
+- [通用字段插槽](../shares/share-slots.md)
+- [示例汇总](/examples/index)

@@ -1,110 +1,52 @@
-# Input 文本输入框
+# Input 输入框
 
-基础文本输入组件，基于 Vant `Field` 组件实现。
+封装 Vant Field, 用于姓名、手机号、备注等文本输入
 
-## 类型标识
+## 适用场景
 
-- `t: 'input'`
+普通输入使用 `t: 'input'`; 数字步进用 [Stepper](./stepper.md), 弹出数字键盘用 [NumberKeyboard](./number-keyboard.md)
 
-## 额外 Props
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/quick-start.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| clearable | `boolean` | `true` | 是否显示清除按钮 |
-| debounceTime | `number` | `300` | 实时触发时防抖动的时间（毫秒） |
+## 基本用法
 
-此外还继承了 Vant `Field` 组件的所有属性，如 `type`、`maxlength`、`showWordLimit`、`autosize` 等。
+<SfcPlayground :source="Source" anchor-id="input-sfc-source" />
 
-## Slots
+```ts
+import { defineOption } from '@xiaohaih/json-form-vant';
 
-支持所有 [CommonSlots](/options/shares/share-slots) 插槽。
-
-## 示例
-
-### 基础用法
-
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'username',
-        t: 'input',
-        label: '用户名',
-        placeholder: '请输入用户名',
-        clearable: true,
-        maxlength: 20,
-        showWordLimit: true,
-        rules: [
-            { required: true, message: '请输入用户名' },
-        ],
-    },
+const config = defineOption([
+    { field: 'name', t: 'input', label: '姓名', placeholder: '请输入姓名', debounceTime: 0 },
 ]);
 ```
 
-### 密码输入
+## Props
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'password',
-        t: 'input',
-        label: '密码',
-        type: 'password',
-        placeholder: '请输入密码',
-        showPassword: true,
-    },
-]);
-```
+支持 [通用字段属性](../shares/share-props.md) 与 [Vant Field 属性](https://vant.pro/vant/#/zh-CN/field)
 
-### 文本域
+| 属性           | 默认值    | 说明                                                     |
+| -------------- | --------- | -------------------------------------------------------- |
+| `clearable`    | `true`    | 显示清除按钮                                             |
+| `debounceTime` | `300`     | 输入同步防抖时长, 单位 ms; `0` 表示立即同步              |
+| `type`         | Vant 默认 | 可使用 `tel`、`email`、`digit`、`textarea` 等 Field 类型 |
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'description',
-        t: 'input',
-        label: '描述',
-        type: 'textarea',
-        placeholder: '请输入描述',
-        rows: 3,
-        autosize: { maxHeight: 200, minHeight: 50 },
-        showWordLimit: true,
-        maxlength: 200,
-    },
-]);
-```
+## 插槽
 
-### 防抖输入
+通过 `slots` 使用 [通用字段插槽](../shares/share-slots.md); 自定义 `input` 后需要自己同步值与禁用状态
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'keyword',
-        t: 'input',
-        label: '搜索',
-        placeholder: '输入关键词搜索',
-        debounceTime: 500, // 500ms 防抖
-    },
-]);
-```
+## 进阶示例
 
-### 自定义插槽
+通过 `type: 'tel'` 配置手机号输入, `type: 'digit'` 配置数字输入, `type: 'textarea'` 配置多行文本; 按业务需要设置占位文案与校验规则
 
-```tsx
-const formConfig = defineOption([
-    {
-        field: 'code',
-        t: 'input',
-        label: '验证码',
-        placeholder: '请输入验证码',
-        maxlength: 6,
-        slots: {
-            button: () => <VanButton size="small" type="primary">发送验证码</VanButton>,
-            rightIcon: ({ plain }) => (
-                plain.checked.value
-                    ? <VanIcon name="success" color="green" />
-                    : null
-            ),
-        },
-    },
-]);
-```
+## 注意事项
+
+手动读取数据并立即提交时建议 `debounceTime: 0`; 当前实现没有把表单级 `readonly` 合并到原生输入框, 如需只读请显式设置字段的 `readonly`, 不要为演示改动库实现
+
+## 相关文档
+
+- [HForm](../guide/form.md)
+- [通用字段属性](../shares/share-props.md)
+- [示例汇总](/examples/index)

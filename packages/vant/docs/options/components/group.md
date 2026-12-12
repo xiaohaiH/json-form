@@ -1,89 +1,46 @@
-# Group 表单分组
+# Group 布局分组
 
-表单分组组件，用于将多个表单项组合在一起，形成分组展示。
+按配置组织字段与嵌套布局, 不创建额外的业务数据对象
 
-## 类型标识
+## 适用场景
 
-- `t: 'group'`
+使用 `t: 'group'` 包装已有字段, 使用 `tag` 和类名控制布局; Vant 单元格外观使用 [CellGroup](./cell-group.md)
 
-## 额外 Props
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/nested-groups.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| label | `string` | - | 分组标题 |
-| config | `JSONFormOption[] \| ((option: ConfigOption) => JSONFormOption[])` | - | 子级表单项配置 |
-| cellGroupProps | `Partial<CellGroupProps>` | - | VanCellGroup 组件的属性 |
-| cellGroupOn | `object` | `{}` | VanCellGroup 组件的事件 |
-| cellGroupSlots | `object` | - | VanCellGroup 组件的插槽 |
+## 基本用法
 
-## 示例
+<SfcPlayground :source="Source" anchor-id="group-sfc-source" />
 
-### 基础用法
+```ts
+import { defineOption } from '@xiaohaih/json-form-vant';
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'userInfo',
-        t: 'group',
-        label: '用户信息',
-        config: [
-            {
-                field: 'username',
-                t: 'input',
-                label: '用户名',
-                placeholder: '请输入用户名',
-            },
-            {
-                field: 'email',
-                t: 'input',
-                label: '邮箱',
-                placeholder: '请输入邮箱',
-            },
-        ],
-    },
-    {
-        field: 'addressInfo',
-        t: 'group',
-        label: '地址信息',
-        config: [
-            {
-                field: 'province',
-                t: 'picker',
-                label: '省份',
-                placeholder: '请选择省份',
-            },
-            {
-                field: 'city',
-                t: 'picker',
-                label: '城市',
-                placeholder: '请选择城市',
-            },
-        ],
-    },
+const config = defineOption([
+    { t: 'group', tag: 'section', config: [{ field: 'name', t: 'input', label: '姓名', placeholder: '请输入姓名' }] },
 ]);
 ```
 
-### 动态分组配置
+## Props
 
-```typescript
-const formConfig = defineOption(({ query }) => [
-    {
-        field: 'userInfo',
-        t: 'group',
-        label: '用户信息',
-        config: [
-            {
-                field: 'username',
-                t: 'input',
-                label: '用户名',
-                disabled: !query.email,
-            },
-            {
-                field: 'email',
-                t: 'input',
-                label: '邮箱',
-            },
-        ],
-    },
-]);
-```
+`config` 接收数组、对象或函数; `tag` 控制包装节点; `tagSlots` 向包装组件透传插槽; 分组配置函数接收 `{ query, wrapper, formRef }`, 其中表单实例仅在容器已建立后可用
+
+## 插槽
+
+`slots.prepend`、`slots.append` 扩展分组前后内容; `slots.default` 自定义渲染配置, 参数含 `config`、`query`、`wrapper`; 它们不是 Field 的 `input`、`label` 插槽
+
+## 进阶示例
+
+在无字段的 Group 中嵌套实际数组字段的 DynamicGroup, 或使用 `tag: 'section'` 加网格类实现 [人员资料布局](/examples/index#人员资料布局)
+
+## 注意事项
+
+纯布局分组不必指定 `field`; 子字段仍写入当前 `query`; 若需要 `user.name` 层级, 显式使用点路径; 当前 Group 自身不按 `hide` 控制整组显示, 需由配置函数决定是否返回该组
+
+## 相关文档
+
+- [CellGroup](./cell-group.md)
+- [DynamicGroup](./dynamic-group.md)
+- [示例汇总](/examples/index)

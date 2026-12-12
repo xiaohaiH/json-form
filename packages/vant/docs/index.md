@@ -4,8 +4,8 @@ layout: home
 
 hero:
   name: "json-form-vant"
-  text: "基于 json 驱动的表单"
-  tagline:
+  text: "用 JSON 构建移动端表单"
+  tagline: "基于 Vue 3 与 Vant, 提供可编辑运行的完整示例"
   actions:
     - theme: brand
       text: 快速上手
@@ -14,6 +14,10 @@ hero:
     - theme: alt
       text: 查看配置项
       link: /options/shares/share-props
+
+    - theme: alt
+      text: 运行交互示例
+      link: /examples/index
 
 # features:
 #   - title: Feature A

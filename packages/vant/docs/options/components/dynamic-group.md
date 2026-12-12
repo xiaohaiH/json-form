@@ -1,150 +1,49 @@
-# DynamicGroup 动态列表
+# DynamicGroup 动态分组
 
-动态增减表单项组件，支持动态添加和删除表单项。
+按照数组中的每个对象渲染一组字段, 支持业务侧添加与删除行
 
-## 类型标识
+## 适用场景
 
-- `t: 'dynamic-group'`
+使用 `t: 'dynamic-group'` 表示订单明细、教育经历等重复结构; 静态布局用 Group 或 CellGroup
 
-## 额外 Props
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/nested-groups.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| label | `string` | - | 分组标题 |
-| config | `(option: DynamicConfigOption) => JSONFormOption[]` | - | 子级表单项配置 |
-| cellGroupProps | `Partial<CellGroupProps>` | - | VanCellGroup 组件的属性 |
-| cellGroupOn | `object` | `{}` | VanCellGroup 组件的事件 |
-| cellGroupSlots | `object` | - | VanCellGroup 组件的插槽 |
+## 基本用法
 
-### DynamicConfigOption
+<SfcPlayground :source="Source" anchor-id="dynamic-group-sfc-source" />
 
-| 参数 | 类型 | 描述 |
-| :--- | :--- | :--- |
-| item | `Record<string, any>` | 当前项的数据 |
-| index | `number` | 当前项的索引 |
-| query | `Record<string, any>` | 表单的 model 对象 |
-| wrapper | `ReturnType<typeof useWrapper>` | 表单级的共用属性 |
+示例用独立稳定 `id` 作为行标识; 添加、删除和提交校验均为本地逻辑, 不发送请求
 
-## Slots
+## Props
 
-| 插槽名 | 绑定值 | 描述 |
-| :--- | :--- | :--- |
-| append | `{ query }` | 底部插槽，用于添加新项 |
-| prepend | `{ query }` | 顶部插槽 |
+| 属性           | 默认值或说明                                           |
+| -------------- | ------------------------------------------------------ |
+| `field`        | 绑定实际数组字段, 例如 `items`                         |
+| `config`       | 数组、对象或函数形式的行内字段配置                     |
+| `uniqueKey`    | 数组对象中的稳定标识键, 推荐显式设置                   |
+| `tag`          | 默认 `div`, 外层容器                                   |
+| `contentProps` | 传给每行 DOM 的 `class` 等属性, 不是底层 Vant 控件属性 |
 
-### ItemSlots
+函数配置参数为 `{ item, index, checked, query, plain }`; 没有原文档中假定的 `wrapper` 参数或 `cellGroupProps` 等属性
 
-| 插槽名 | 绑定值 | 描述 |
-| :--- | :--- | :--- |
-| append | `{ checked, index }` | 每项底部插槽，用于删除操作 |
-| prepend | `{ checked, index }` | 每项顶部插槽 |
+## 插槽
 
-## 示例
+- `slots.prepend`、`slots.append`: 整组前后, 参数 `{ query, checked, plain }`
+- `itemSlots.prepend`、`itemSlots.append`: 每行前后, 另有 `index`
 
-### 基础用法
+## 进阶示例
 
-```tsx
-const formConfig = defineOption([
-    {
-        field: 'users',
-        t: 'dynamic-group',
-        label: '用户列表',
-        config: ({ item, index }) => ([
-            {
-                field: 'name',
-                t: 'input',
-                label: '姓名',
-                placeholder: '请输入姓名',
-            },
-            {
-                field: 'age',
-                t: 'stepper',
-                label: '年龄',
-                min: 0,
-                max: 120,
-            },
-        ]),
-        itemSlots: {
-            append: ({ checked, index }) => (
-                <VanButton
-                    onClick={() => checked.splice(index, 1)}
-                    type="danger"
-                    size="small"
-                >
-                    删除
-                </VanButton>
-            ),
-        },
-        slots: {
-            append: ({ query }) => (
-                <VanButton
-                    onClick={() => query.users.push({ name: '', age: 0 })}
-                    type="primary"
-                >
-                    添加用户
-                </VanButton>
-            ),
-        },
-    },
-]);
-```
+行内字段写 `field: 'name'`, 实际绑定为 `items.0.name` 等路径; 添加时生成新 ID, 删除时按当前行处理; 空数组时也应能通过底部按钮恢复添加
 
-### 复杂表单
+## 注意事项
 
-```tsx
-const formConfig = defineOption([
-    {
-        field: 'educationList',
-        t: 'dynamic-group',
-        label: '教育经历',
-        config: ({ item, index }) => ([
-            {
-                field: 'school',
-                t: 'input',
-                label: '学校',
-                placeholder: '请输入学校名称',
-            },
-            {
-                field: 'major',
-                t: 'input',
-                label: '专业',
-                placeholder: '请输入专业',
-            },
-            {
-                field: 'startDate',
-                t: 'date-picker',
-                label: '开始时间',
-            },
-            {
-                field: 'endDate',
-                t: 'date-picker',
-                label: '结束时间',
-            },
-        ]),
-        itemSlots: {
-            append: ({ checked, index }) => (
-                <VanIcon
-                    name="delete"
-                    color="#ee0a24"
-                    onClick={() => checked.splice(index, 1)}
-                />
-            ),
-        },
-        slots: {
-            append: ({ query }) => (
-                <VanCell
-                    title="添加教育经历"
-                    icon="plus"
-                    isLink
-                    onClick={() => query.educationList.push({
-                        school: '',
-                        major: '',
-                        startDate: '',
-                        endDate: '',
-                    })}
-                />
-            ),
-        },
-    },
-]);
-```
+不要使用数组下标或每次渲染生成的新值作为 `uniqueKey`; 动态组的值应始终是数组; 行对象里的普通元数据不应伪装成可见表单字段
+
+## 相关文档
+
+- [Group](./group.md)
+- [CellGroup](./cell-group.md)
+- [示例汇总](/examples/index)

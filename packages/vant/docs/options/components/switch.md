@@ -1,73 +1,45 @@
 # Switch 开关
 
-开关切换组件，基于 Vant `Switch` + `Field` 组件实现。
+用 Vant Switch 与 Field 表示可切换状态
 
-## 类型标识
+## 适用场景
 
-- `t: 'switch'`
+使用 `t: 'switch'` 表示接收通知、启用配置等状态
 
-## 额外 Props
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/choice-controls.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| switchProps | `Partial<SwitchProps>` | - | VanSwitch 组件的属性 |
-| switchOn | `object` | `{}` | VanSwitch 组件的事件 |
-| switchSlots | `SwitchSlots` | - | VanSwitch 组件的插槽 |
+## 基本用法
 
-### SwitchSlots
+<SfcPlayground :source="Source" anchor-id="switch-sfc-source" />
 
-| 插槽名 | 绑定值 | 描述 |
-| :--- | :--- | :--- |
-| node | `CommonSlotsProps` | 自定义按钮的内容 |
-| background | `CommonSlotsProps` | 自定义开关的背景内容 |
+```ts
+import { defineOption } from '@xiaohaih/json-form-vant';
 
-## Slots
-
-支持所有 [CommonSlots](/options/shares/share-slots) 插槽。
-
-## 示例
-
-### 基础用法
-
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'enabled',
-        t: 'switch',
-        label: '启用',
-        defaultValue: false,
-    },
-]);
+const config = defineOption([{ field: 'enabled', t: 'switch', label: '接收通知', initialValue: false }]);
 ```
 
-### 自定义开关样式
+## Props
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'enabled',
-        t: 'switch',
-        label: '启用',
-        switchProps: {
-            size: '28px',
-            activeColor: '#07c160',
-            inactiveColor: '#ee0a24',
-        },
-    },
-]);
-```
+原生接口见 [Vant Switch](https://vant.pro/vant/#/zh-CN/switch)
 
-### 自定义按钮内容
+`switchProps`、`switchOn`、`switchSlots` 分别传递 Vant Switch 的属性、事件与插槽; Field 属性及禁用状态见 [通用字段属性](../shares/share-props.md)
 
-```tsx
-const formConfig = defineOption([
-    {
-        field: 'enabled',
-        t: 'switch',
-        label: '启用',
-        switchSlots: {
-            node: () => <VanIcon name="success" />,
-        },
-    },
-]);
-```
+## 插槽
+
+Field 使用 `slots`; 底层控件使用 `switchSlots.node`、`switchSlots.background` 等 Vant 支持的透传插槽
+
+## 进阶示例
+
+使用 `switchProps: { activeValue: 'yes', inactiveValue: 'no' }` 时, 字段初始值也应使用同一组标识; `size`、`loading` 等放在 `switchProps` 中
+
+## 注意事项
+
+不要将控件的尺寸、颜色等直接当作所有字段的通用属性; 先确认它属于 Field 还是 Switch
+
+## 相关文档
+
+- [通用字段插槽](../shares/share-slots.md)
+- [示例汇总](/examples/index)

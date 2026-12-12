@@ -1,82 +1,45 @@
 # Slider 滑块
 
-滑块选择组件，基于 Vant `Slider` + `Field` 组件实现。
+通过 Vant Slider 选择数值或区间
 
-## 类型标识
+## 适用场景
 
-- `t: 'slider'`
+使用 `t: 'slider'` 表示进度、音量或区间筛选
 
-## 额外 Props
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/choice-controls.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| sliderProps | `Partial<SliderProps>` | - | VanSlider 组件的属性 |
-| sliderOn | `object` | `{}` | VanSlider 组件的事件 |
-| sliderSlots | `SliderSlots` | - | VanSlider 组件的插槽 |
+## 基本用法
 
-### SliderSlots
+<SfcPlayground :source="Source" anchor-id="slider-sfc-source" />
 
-| 插槽名 | 绑定值 | 描述 |
-| :--- | :--- | :--- |
-| button | `CommonSlotsProps` | 自定义滑块按钮 |
-| leftButton | `CommonSlotsProps` | 自定义左侧滑块按钮（双滑块模式下） |
-| rightButton | `CommonSlotsProps` | 自定义右侧滑块按钮（双滑块模式下） |
+```ts
+import { defineOption } from '@xiaohaih/json-form-vant';
 
-## Slots
-
-支持所有 [CommonSlots](/options/shares/share-slots) 插槽。
-
-## 示例
-
-### 基础用法
-
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'volume',
-        t: 'slider',
-        label: '音量',
-        defaultValue: 50,
-        sliderProps: {
-            min: 0,
-            max: 100,
-            step: 1,
-            activeColor: '#1989fa',
-        },
-    },
-]);
+const config = defineOption([{ field: 'progress', t: 'slider', label: '进度', initialValue: 30, sliderProps: { min: 0, max: 100, step: 10 } }]);
 ```
 
-### 双滑块
+## Props
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'range',
-        t: 'slider',
-        label: '价格范围',
-        defaultValue: [0, 100],
-        sliderProps: {
-            range: true,
-            min: 0,
-            max: 1000,
-            step: 10,
-        },
-    },
-]);
-```
+原生接口见 [Vant Slider](https://vant.pro/vant/#/zh-CN/slider)
 
-### 自定义滑块按钮
+`sliderProps`、`sliderOn`、`sliderSlots` 对应 Vant Slider; `min`、`max`、`step`、`range` 放在 `sliderProps`
 
-```tsx
-const formConfig = defineOption([
-    {
-        field: 'volume',
-        t: 'slider',
-        label: '音量',
-        sliderSlots: {
-            button: () => <div class="custom-button">||</div>,
-        },
-    },
-]);
-```
+## 插槽
+
+Field 使用 `slots`; 底层按钮通过 `sliderSlots.button`、`leftButton`、`rightButton` 自定义; 范围场景以 Vant 原生插槽约定为准
+
+## 进阶示例
+
+区间选择使用 `initialValue: [20, 80]` 和 `sliderProps: { range: true, min: 0, max: 100 }`; 也可通过 `fields` 映射多个实际字段, 先确认值的数组形状
+
+## 注意事项
+
+单值场景是数字, 区间场景是两个数字组成的数组; 不应把两种形状混用
+
+## 相关文档
+
+- [通用字段属性](../shares/share-props.md)
+- [示例汇总](/examples/index)

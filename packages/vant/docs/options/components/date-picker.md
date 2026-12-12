@@ -1,115 +1,51 @@
-# DatePicker 日期选择器
+# DatePicker 日期选择
 
-日期选择组件，基于 Vant `DatePicker` + `Popup` + `Field` 组件实现。
+封装 Vant 4 DatePicker、Popup 和 Field
 
-## 类型标识
+## 适用场景
 
-- `t: 'date-picker'`
+使用 `t: 'date-picker'` 选择年月日; Vant 3 项目查看 [DatetimePicker 兼容说明](./datetime-picker.md)
 
-## 额外 Props
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/date-controls.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| datePickerProps | `Partial<DatePickerProps>` | - | VanDatePicker 组件的属性 |
-| datePickerOn | `object` | `{}` | VanDatePicker 组件的事件 |
-| datePickerSlots | `DatePickerSlots` | - | VanDatePicker 组件的插槽 |
-| isLink | `boolean` | `true` | 是否展示右侧箭头并开启点击反馈 |
-| onRowClick | `(option, ev) => void` | - | 点击事件，传递此事件时会忽略内部打开弹窗操作 |
-| separator | `string` | `'-'` | 日期分隔符 |
-| format | `(option, separator) => any` | - | 对值进行格式化 - 显示在页面上的值 |
-| valueFormat | `(option, separator) => any` | - | 对值进行格式化 - 提交值 |
-| valueUnformat | `(option, separator) => string[]` | - | 取消值的格式化 - 给 VanDatePicker 的值 |
-| valueTrigger | `'change' \| 'confirm' \| 'cancel'` | `'confirm'` | 值触发方式 |
-| popupProps | `Partial<PopupProps>` | - | 弹窗组件的属性 |
-| popupOn | `object` | `{}` | 弹窗组件的事件 |
+## 基本用法
 
-### DatePickerSlots
+<SfcPlayground :source="Source" :min-height="380" anchor-id="date-picker-sfc-source" />
 
-| 插槽名 | 绑定值 | 描述 |
-| :--- | :--- | :--- |
-| toolbar | `CommonSlotsProps` | 自定义整个顶部栏的内容 |
-| title | `CommonSlotsProps` | 自定义标题内容 |
-| confirm | `CommonSlotsProps` | 自定义确认按钮内容 |
-| cancel | `CommonSlotsProps` | 自定义取消按钮内容 |
-| option | `{ option, index } & CommonSlotsProps` | 自定义选项内容 |
-| columnsTop | `CommonSlotsProps` | 自定义选项上方内容 |
-| columnsBottom | `CommonSlotsProps` | 自定义选项下方内容 |
+默认提交形状为 `'2026-06-15'` 这样的字符串, 不是 Date; 上方示例同时展示独立日期、时间和组合选择
 
-## Slots
+## Props
 
-支持所有 [CommonSlots](/options/shares/share-slots) 插槽。
+原生接口见 [Vant DatePicker](https://vant.pro/vant/#/zh-CN/date-picker), 字段通用配置见 [通用字段属性](../shares/share-props.md)
 
-## 示例
+| 属性                                  | 默认值或说明                                             |
+| ------------------------------------- | -------------------------------------------------------- |
+| `datePickerProps`、`datePickerOn`     | DatePicker 属性与事件, 日期范围使用 `minDate`、`maxDate` |
+| `separator`                           | 默认 `-`                                                 |
+| `format(parts, separator)`            | 格式化显示, 默认连接数组                                 |
+| `valueFormat(parts, separator)`       | 格式化提交值, 默认连接数组                               |
+| `valueUnformat(value, separator)`     | 将外部值还原为底层选择器的字符串数组                     |
+| `valueTrigger`                        | 默认 `confirm`, 也支持 `change`、`cancel`                |
+| `isLink`                              | 默认 `true`                                              |
+| `popupProps`、`popupOn`、`onRowClick` | 弹窗配置及自定义打开操作                                 |
 
-### 基础用法
+## 插槽
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'birthday',
-        t: 'date-picker',
-        label: '生日',
-        placeholder: '选择日期',
-        datePickerProps: {
-            type: 'date',
-            minDate: new Date(1900, 0, 1),
-            maxDate: new Date(),
-        },
-    },
-]);
-```
+使用 `datePickerSlots` 透传 `toolbar`、`title`、`confirm`、`cancel`、`option`、`columnsTop`、`columnsBottom`; Field 使用 `slots`, 不替换内部 `extra`
 
-### 年月日选择
+## 进阶示例
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'date',
-        t: 'date-picker',
-        label: '日期',
-        datePickerProps: {
-            type: 'date',
-            title: '选择日期',
-        },
-        separator: '/',
-    },
-]);
-```
+可设置 `separator: '/'` 改为斜线日期; 如自定义 `valueFormat` 返回其他类型, 同时提供配套的 `valueUnformat`, 保证编辑与回显可逆
 
-### 年月选择
+## 注意事项
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'month',
-        t: 'date-picker',
-        label: '月份',
-        datePickerProps: {
-            type: 'year-month',
-            title: '选择月份',
-        },
-        format: (option, separator) => option.join(separator),
-    },
-]);
-```
+`format` 与 `valueFormat` 是函数, 不是 ElementPlus 的格式字符串; `DatePicker` 不适用于 Vant 3
 
-### 自定义格式化
+## 相关文档
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'date',
-        t: 'date-picker',
-        label: '日期',
-        format: (option, separator) => {
-            return `${option[0]}年${option[1]}月${option[2]}日`;
-        },
-        valueFormat: (option, separator) => {
-            return option.join('-');
-        },
-        valueUnformat: (val) => {
-            return val ? val.split('-') : [];
-        },
-    },
-]);
-```
+- [TimePicker](./time-picker.md)
+- [DateTimePickerGroup](./date-time-picker-group.md)
+- [示例汇总](/examples/index)

@@ -1,76 +1,46 @@
 # Rate 评分
 
-评分组件，基于 Vant `Rate` + `Field` 组件实现。
+通过 Vant Rate 填写评分值
 
-## 类型标识
+## 适用场景
 
-- `t: 'rate'`
+使用 `t: 'rate'` 表示服务评价等数值评分
 
-## 额外 Props
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/choice-controls.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| rateProps | `Partial<RateProps>` | - | VanRate 组件的属性 |
-| rateOn | `object` | `{}` | VanRate 组件的事件 |
-| rateSlots | `object` | - | VanRate 组件的插槽 |
+## 基本用法
 
-## Slots
+<SfcPlayground :source="Source" anchor-id="rate-sfc-source" />
 
-支持所有 [CommonSlots](/options/shares/share-slots) 插槽。
+```ts
+import { defineOption } from '@xiaohaih/json-form-vant';
 
-## 示例
-
-### 基础用法
-
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'rating',
-        t: 'rate',
-        label: '评分',
-        defaultValue: 3,
-        rateProps: {
-            count: 5,
-            size: '24px',
-            color: '#ee0a24',
-            voidColor: '#c8c9cc',
-        },
-    },
-]);
+const config = defineOption([{ field: 'score', t: 'rate', label: '评分', initialValue: 3, rateProps: { count: 5, allowHalf: true } }]);
 ```
 
-### 允许半星
+## Props
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'score',
-        t: 'rate',
-        label: '综合评分',
-        defaultValue: 3.5,
-        rateProps: {
-            count: 5,
-            allowHalf: true,
-            size: '28px',
-        },
-    },
-]);
-```
+原生接口见 [Vant Rate](https://vant.pro/vant/#/zh-CN/rate)
 
-### 只读模式
+`rateProps`、`rateOn`、`rateSlots` 透传 Vant Rate 的属性、事件与插槽; `count`、`allowHalf`、`size` 和颜色相关属性放在 `rateProps`
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'rating',
-        t: 'rate',
-        label: '评分',
-        defaultValue: 4,
-        readonly: true,
-        rateProps: {
-            count: 5,
-            size: '20px',
-        },
-    },
-]);
-```
+## 插槽
+
+Field 使用 `slots`; 底层使用 `rateSlots`, 具体插槽以安装版本的 Vant Rate 文档为准, 不臆造通用 `itemSlots`
+
+## 进阶示例
+
+展示不可编辑评分时设置 `readonly: true`; 不必为了只读新建一个业务字段类型
+
+## 注意事项
+
+字段值为数值而非星星文案; 如需附加文案可使用 Field `extra` 插槽
+
+## 相关文档
+
+- [通用字段属性](../shares/share-props.md)
+- [通用字段插槽](../shares/share-slots.md)
+- [示例汇总](/examples/index)

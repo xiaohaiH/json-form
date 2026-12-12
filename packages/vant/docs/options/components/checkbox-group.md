@@ -1,90 +1,53 @@
 # CheckboxGroup 复选框组
 
-复选框组组件，基于 Vant `CheckboxGroup` + `Checkbox` + `Field` 组件实现。
+从选项列表中选取多个值, 提交值为数组
 
-## 类型标识
+## 适用场景
 
-- `t: 'checkbox-group'`
+使用 `t: 'checkbox-group'` 表示兴趣、标签等多选项; 单个布尔状态使用 [Checkbox](./checkbox.md)
 
-## 额外 Props
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/choice-controls.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| label | `string` | - | 输入框左侧文本 |
-| checkboxGroupProps | `Partial<CheckboxGroupProps>` | - | VanCheckboxGroup 组件的属性 |
-| checkboxGroupOn | `object` | `{}` | VanCheckboxGroup 组件的事件 |
-| labelKey | `string` | `'label'` | 显示的标签 |
-| valueKey | `string` | `'value'` | 提交的值 |
-| checkboxProps | `Partial<CheckboxProps>` | - | VanCheckbox 组件的属性 |
-| checkboxOn | `object` | `{}` | VanCheckbox 组件的事件 |
-| checkboxSlots | `CheckboxSlots` | - | VanCheckbox 组件的插槽 |
+## 基本用法
 
-### CheckboxSlots
+<SfcPlayground :source="Source" anchor-id="checkbox-group-sfc-source" />
 
-| 插槽名 | 绑定值 | 描述 |
-| :--- | :--- | :--- |
-| default | `{ checked, disabled, item } & CommonSlotsProps` | 自定义文本 |
-| icon | `{ checked, disabled, item } & CommonSlotsProps` | 自定义图标 |
+```ts
+import { defineOption } from '@xiaohaih/json-form-vant';
 
-## Slots
-
-支持所有 [CommonSlots](/options/shares/share-slots) 插槽。
-
-## 示例
-
-### 基础用法
-
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'hobbies',
-        t: 'checkbox-group',
-        label: '爱好',
-        options: [
-            { label: '阅读', value: 'reading' },
-            { label: '运动', value: 'sports' },
-            { label: '音乐', value: 'music' },
-            { label: '旅行', value: 'travel' },
-        ],
-    },
+const config = defineOption([
+    { field: 'tags', t: 'checkbox-group', label: '兴趣', initialValue: [], options: [{ label: '阅读', value: 'reading' }] },
 ]);
 ```
 
-### 自定义选项键名
+## Props
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'tags',
-        t: 'checkbox-group',
-        label: '标签',
-        labelKey: 'name',
-        valueKey: 'id',
-        options: [
-            { name: '前端', id: 1 },
-            { name: '后端', id: 2 },
-            { name: '全栈', id: 3 },
-        ],
-    },
-]);
-```
+原生接口见 [Vant CheckboxGroup](https://vant.pro/vant/#/zh-CN/checkbox), 字段通用配置见 [通用字段属性](../shares/share-props.md)
 
-### 自定义选项插槽
+| 属性                                    | 默认值或说明                            |
+| --------------------------------------- | --------------------------------------- |
+| `labelKey`、`valueKey`                  | 默认 `label`、`value`                   |
+| `checkboxGroupProps`、`checkboxGroupOn` | 分组属性与事件, 例如 `max`、`direction` |
+| `checkboxProps`、`checkboxOn`           | 每个 Checkbox 的属性与事件              |
+| `options`、`getOptions`                 | 静态或异步选项                          |
 
-```tsx
-const formConfig = defineOption([
-    {
-        field: 'hobbies',
-        t: 'checkbox-group',
-        label: '爱好',
-        options: hobbyList,
-        checkboxSlots: {
-            icon: ({ checked, item }) => (
-                checked
-                    ? <VanIcon name="like" color="red" />
-                    : <VanIcon name="like-o" />
-            ),
-        },
-    },
-]);
-```
+## 插槽
+
+Field 使用 `slots`; 每个选项使用 `checkboxSlots`, 回调另含当前选项 `item`; 透传插槽说明见 [通用字段插槽](../shares/share-slots.md)
+
+## 进阶示例
+
+设置 `checkboxGroupProps: { max: 2, direction: 'horizontal' }` 限制数量并横向排列; 自定义键名通过 `labelKey`、`valueKey` 配置
+
+## 注意事项
+
+初始值使用数组; 单个选项的禁用状态不能照搬 ElementPlus 的 `disabledKey`, 本适配层未提供该属性
+
+## 相关文档
+
+- [通用字段属性](../shares/share-props.md)
+- [Checkbox](./checkbox.md)
+- [示例汇总](/examples/index)

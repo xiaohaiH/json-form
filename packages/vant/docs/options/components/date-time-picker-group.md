@@ -1,102 +1,52 @@
-# DateTimePickerGroup 日期时间组合选择
+# DateTimePickerGroup 日期时间组合
 
-日期时间组合选择组件，基于 Vant `PickerGroup` + `DatePicker` + `TimePicker` + `Popup` + `Field` 组件实现。
+将 Vant 4 PickerGroup、DatePicker 与 TimePicker 组合进一个弹窗
 
-## 类型标识
+## 适用场景
 
-- `t: 'date-time-picker-group'`
+使用 `t: 'date-time-picker-group'` 选择预约日期与时间, 不应当作 Vant 3 DatetimePicker 的同名 API 替换
 
-## 额外 Props
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/date-controls.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| pickerGroupProps | `Partial<PickerGroupProps>` | - | VanPickerGroup 组件的属性 |
-| pickerGroupOn | `object` | `{}` | VanPickerGroup 组件的事件 |
-| pickerGroupSlots | `PickerGroupSlots` | - | VanPickerGroup 组件的插槽 |
-| isLink | `boolean` | `true` | 是否展示右侧箭头并开启点击反馈 |
-| onRowClick | `(option, ev) => void` | - | 点击事件，传递此事件时会忽略内部打开弹窗操作 |
-| format | `(option) => any` | - | 对值进行格式化 - 显示在页面上的值 |
-| valueFormat | `(option) => any` | - | 对值进行格式化 - 提交值 |
-| valueUnformat | `(option) => string[]` | - | 取消值的格式化 |
-| valueTrigger | `'change' \| 'confirm' \| 'cancel'` | `'confirm'` | 值触发方式 |
-| datePickerProps | `Partial<DatePickerProps>` | - | VanDatePicker 组件的属性 |
-| datePickerOn | `object` | `{}` | VanDatePicker 组件的事件 |
-| datePickerSlots | `object` | - | VanDatePicker 组件的插槽 |
-| timePickerProps | `Partial<TimePickerProps>` | - | VanTimePicker 组件的属性 |
-| timePickerOn | `object` | `{}` | VanTimePicker 组件的事件 |
-| timePickerSlots | `object` | - | VanTimePicker 组件的插槽 |
-| popupProps | `Partial<PopupProps>` | - | 弹窗组件的属性 |
-| popupOn | `object` | `{}` | 弹窗组件的事件 |
+## 基本用法
 
-### PickerGroupSlots
+<SfcPlayground :source="Source" :min-height="380" anchor-id="date-time-picker-group-sfc-source" />
 
-| 插槽名 | 绑定值 | 描述 |
-| :--- | :--- | :--- |
-| toolbar | `CommonSlotsProps` | 自定义整个顶部栏的内容 |
-| title | `CommonSlotsProps` | 自定义标题内容 |
-| confirm | `CommonSlotsProps` | 自定义确认按钮内容 |
-| cancel | `CommonSlotsProps` | 自定义取消按钮内容 |
+默认提交值形如 `'2026-06-15 09:30'`, 使用独立的日期和时间页签, 确认后合并保存
 
-## Slots
+## Props
 
-支持所有 [CommonSlots](/options/shares/share-slots) 插槽。
+原生接口见 [Vant PickerGroup](https://vant.pro/vant/#/zh-CN/picker-group), 字段通用配置见 [通用字段属性](../shares/share-props.md)
 
-## 示例
+| 属性                                  | 说明                                                        |
+| ------------------------------------- | ----------------------------------------------------------- |
+| `pickerGroupProps`、`pickerGroupOn`   | 组合工具栏与事件, 如 `tabs`、`title`                        |
+| `datePickerProps`、`datePickerOn`     | 日期范围与日期列事件                                        |
+| `timePickerProps`、`timePickerOn`     | 时间列及其事件                                              |
+| `format(parts)`                       | 对二维字符串数组格式化展示                                  |
+| `valueFormat(parts)`                  | 格式化提交值, 默认日期用 `-`、时间用 `:` 连接, 中间一个空格 |
+| `valueUnformat(value)`                | 将外部值拆回日期、时间两个数组                              |
+| `valueTrigger`                        | 默认 `confirm`                                              |
+| `popupProps`、`popupOn`、`onRowClick` | 弹窗配置与自定义打开操作                                    |
 
-### 基础用法
+## 插槽
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'datetime',
-        t: 'date-time-picker-group',
-        label: '日期时间',
-        placeholder: '选择日期和时间',
-    },
-]);
-```
+`pickerGroupSlots` 对应整体工具栏; `datePickerSlots`、`timePickerSlots` 对应两组选择列; Field 使用 `slots`, 保留内部 `extra`
 
-### 自定义日期时间范围
+## 进阶示例
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'appointment',
-        t: 'date-time-picker-group',
-        label: '预约时间',
-        datePickerProps: {
-            minDate: new Date(),
-            maxDate: new Date(2025, 11, 31),
-        },
-        timePickerProps: {
-            minHour: 9,
-            maxHour: 18,
-        },
-    },
-]);
-```
+调整 `datePickerProps.minDate`、`maxDate` 限制日期, 调整 `timePickerProps.columnsType` 增加秒; 自定义存储格式需提供对应的 `valueUnformat`
 
-### 自定义格式化
+## 注意事项
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'datetime',
-        t: 'date-time-picker-group',
-        label: '日期时间',
-        format: (option) => {
-            const [date, time] = option;
-            if (!date && !time) return '';
-            const dateStr = date ? date.join('-') : '';
-            const timeStr = time ? time.join(':') : '';
-            return `${dateStr} ${timeStr}`;
-        },
-        valueFormat: (option) => {
-            const [date, time] = option;
-            const dateStr = date ? date.join('-') : '';
-            const timeStr = time ? time.join(':') : '';
-            return `${dateStr} ${timeStr}`.trim();
-        },
-    },
-]);
-```
+`valueFormat` 不是日期格式字符串; Vant 3 不提供这一组合, 本站不承诺将 Vant 4 预览在 Vant 3 中运行
+
+## 相关文档
+
+- [DatePicker](./date-picker.md)
+- [TimePicker](./time-picker.md)
+- [旧版兼容说明](./datetime-picker.md)
+- [示例汇总](/examples/index)

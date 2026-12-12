@@ -1,144 +1,79 @@
-# HForm 表单组件
+# HForm 表单容器
 
-HForm 是表单容器组件，负责解析 JSON 配置、管理表单状态、协调组件间通信、处理表单提交和校验。
+`HForm` 将配置渲染成 Vant Form 与字段组件, 支持两种数据模式、校验、搜索和重置; 它不提供 ElementPlus 的表单项 API
+
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/form-slots.vue?raw';
+</script>
+
+## 基本用法
+
+<SfcPlayground :source="Source" anchor-id="form-sfc-source" />
 
 ## Props
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| v-model | `Record<string, any>` | - | 表单数据双向绑定 |
-| config | `ReturnType<typeof defineOption>` | - | 表单配置对象 |
-| label-width | `string \| number` | - | 标签宽度 |
-| readonly | `boolean` | `false` | 是否只读 |
-| disabled | `boolean` | `false` | 是否禁用 |
-| rules | `Record<string, Rule[]>` | - | 表单级校验规则 |
+| 属性                   | 说明                                                             |
+| ---------------------- | ---------------------------------------------------------------- |
+| `model`                | 响应式数据对象; 使用 `:model`, 不使用默认 `v-model`              |
+| `config`               | `defineOption` 产生的数组、对象或函数配置                        |
+| `backfill`             | 搜索场景的回填数据, 不与 `model` 混用                            |
+| `realtime`             | `backfill` 模式下控制实时搜索                                    |
+| `shallowWatchModel`    | 浅监听 `model`, 批量回填时可避免逐字段触发依赖重置; 默认 `false` |
+| `disabled`、`readonly` | 向支持这些状态的字段传递表单级状态; Input 的只读限制见其页面     |
+| `validator`、`toast`   | core 搜索流程的自定义校验与提示, 不等同于 Vant 的字段 `rules`    |
 
-此外，HForm 还继承了 Vant Form 组件的所有属性，如 `label-align`、`input-align`、`error-message-align` 等。
+Vant Form 的 `label-width`、`label-align`、`input-align`、`validate-trigger` 等通过属性透传; 校验规则写在各字段的 `rules` 上, 不提供 ElementPlus 式的表单级规则映射
 
-## Events
+## 事件
 
-| 事件名 | 参数 | 描述 |
-| :--- | :--- | :--- |
-| search | `(data: Record<string, any>) => void` | 搜索事件 |
-| submit | `(data: Record<string, any>) => void` | 提交事件（覆盖 Vant 默认 submit 事件，传递表单数据） |
+| 事件     | 参数与触发时机                                                  |
+| -------- | --------------------------------------------------------------- |
+| `submit` | Vant 校验通过后触发, 参数为 `wrapper.getQuery()` 返回的数据对象 |
+| `failed` | Vant 校验失败事件, 按 Vant 原生格式透传                         |
+| `search` | core 搜索流程触发, 不等同于 Vant `submit`                       |
 
-此外，HForm 还继承了 Vant Form 组件的所有事件。
+不要在 `HForm` 自定义 `submit` 事件上使用 `.prevent`; 它的参数是数据对象而不是 DOM Event; 原生表单默认提交由 Vant 处理
 
-## Methods
+## 方法
 
-| 方法名 | 参数 | 描述 |
-| :--- | :--- | :--- |
-| validate | `() => Promise<boolean>` | 校验表单 |
-| validateField | `(fields: string \| string[]) => Promise<boolean>` | 校验指定字段 |
-| clearValidate | `(fields?: string \| string[]) => void` | 清空校验 |
-| resetValidation | `(fields?: string \| string[]) => void` | 重置表单验证 |
-| reset | `() => void` | 重置表单 |
-| submit | `() => void` | 触发提交 |
-| getValues | `() => Record<string, any>` | 获取所有表单项当前的值 |
-| getValidationStatus | `() => Record<string, any>` | 获取所有表单项的校验状态 |
-| scrollToField | `(name: string, options?: ScrollIntoViewOptions) => void` | 滚动到指定表单字段 |
+| 方法                                               | 说明                                                     |
+| -------------------------------------------------- | -------------------------------------------------------- |
+| `validate(names?)`                                 | 返回 `Promise<void>`; 成功完成, 失败拒绝, 可校验指定字段 |
+| `validateField(names?)`                            | 当前实现是 Vant `validate` 的别名                        |
+| `clearValidate(names?)`、`resetValidation(names?)` | 清除 Vant 校验状态                                       |
+| `submit()`                                         | 调用 Vant Form 提交流程                                  |
+| `reset()`                                          | 重置字段到初始值或默认值, 并清除校验                     |
+| `getQuery()`                                       | 读取 core 管理的表单数据副本                             |
+| `getValues()`                                      | 读取 Vant 注册字段值; 非 Field 组件不一定包含在内        |
+| `getValidationStatus()`                            | 获取 Vant 字段校验状态                                   |
+| `scrollToField(name, options?)`                    | 滚动到指定 Vant 字段                                     |
 
-## Slots
-
-| 插槽名 | 绑定值 | 描述 |
-| :--- | :--- | :--- |
-| prepend | `{ props, wrapper }` | 前置插槽 - 在表单项之前 |
-| default | `{ props, wrapper }` | 默认插槽 - 在表单项之后 |
-
-### 插槽参数
-
-| 参数 | 类型 | 描述 |
-| :--- | :--- | :--- |
-| props | `ExtractPublicPropTypes<typeof formProps>` | 表单属性 |
-| wrapper | `ReturnType<typeof useWrapper>` | 表单包装器实例 |
-
-## 示例
-
-### 基础用法
-
-```vue
-<template>
-    <HForm v-model="formData" :config="formConfig" label-align="top">
-        <VanButton type="primary" @click="submit">提交</VanButton>
-    </HForm>
-</template>
-
-<script setup lang="ts">
-import { defineOption, HForm } from '@xiaohaih/json-form-vant';
-import { ref } from 'vue';
-
-const formData = ref({ name: '', email: '' });
-
-const formConfig = defineOption([
-    {
-        field: 'name',
-        t: 'input',
-        label: '姓名',
-        placeholder: '请输入姓名',
-    },
-    {
-        field: 'email',
-        t: 'input',
-        label: '邮箱',
-        placeholder: '请输入邮箱',
-    },
-]);
-
-function submit() {
-    console.log('提交数据:', formData.value);
-}
-</script>
-```
-
-### 使用 prepend 插槽
-
-```vue
-<template>
-    <HForm v-model="formData" :config="formConfig">
-        <template #prepend="{ props, wrapper }">
-            <VanCell title="用户信息" />
-        </template>
-        <VanButton @click="submit">提交</VanButton>
-    </HForm>
-</template>
-```
-
-### 调用表单方法
-
-```vue
-<template>
-    <HForm ref="formRef" v-model="formData" :config="formConfig">
-        <VanButton @click="handleValidate">校验</VanButton>
-        <VanButton @click="handleReset">重置</VanButton>
-    </HForm>
-</template>
-
-<script setup lang="ts">
-import { defineOption, HForm } from '@xiaohaih/json-form-vant';
-import type { HFormInstance } from '@xiaohaih/json-form-vant';
-import { ref } from 'vue';
-
-const formRef = ref<HFormInstance>();
-const formData = ref({ name: '' });
-
-const formConfig = defineOption([
-    {
-        field: 'name',
-        t: 'input',
-        label: '姓名',
-        rules: [{ required: true, message: '请输入姓名' }],
-    },
-]);
-
-async function handleValidate() {
-    const valid = await formRef.value?.validate();
-    if (valid) {
-        console.log('校验通过');
+```ts
+async function validate() {
+    try {
+        await formRef.value.validate();
+        // 校验成功后处理业务, 不根据返回值真假判断
+    }
+    catch {
+        // 字段提示由 Vant 展示
     }
 }
-
-function handleReset() {
-    formRef.value?.reset();
-}
-</script>
 ```
+
+## 插槽
+
+- `prepend`: 在字段之前, 参数为 `{ props, wrapper }`
+- 默认插槽: 在字段之后, 参数同上, 常用于提交与重置按钮
+
+按钮需要明确 `native-type`; 表单插槽与字段配置中的 `slots` 不是同一层
+
+## 注意事项
+
+Input 默认有 `300ms` 防抖; 对即时提交、校验和受控回填示例设置 `debounceTime: 0`, 避免用户刚输入就点击按钮时业务逻辑读取到旧值
+
+## 相关文档
+
+- [通用字段属性](../shares/share-props.md)
+- [实现原理](./implementation.md)
+- [示例汇总](/examples/index)

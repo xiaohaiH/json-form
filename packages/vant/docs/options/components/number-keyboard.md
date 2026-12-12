@@ -1,66 +1,48 @@
 # NumberKeyboard 数字键盘
 
-数字键盘输入组件，基于 Vant `NumberKeyboard` + `Field` 组件实现。
+点击 Field 后显示 Vant NumberKeyboard, 将数字输入保存为字符串
 
-## 类型标识
+## 适用场景
 
-- `t: 'number-keyboard'`
+使用 `t: 'number-keyboard'` 输入金额或编号; 数量增减使用 [Stepper](./stepper.md)
 
-## 额外 Props
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/keyboard-controls.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| numberKeyboardProps | `Partial<NumberKeyboardProps>` | - | VanNumberKeyboard 组件的属性 |
-| numberKeyboardOn | `object` | `{}` | VanNumberKeyboard 组件的事件 |
-| numberKeyboardSlots | `NumberKeyboardSlots` | - | VanNumberKeyboard 组件的插槽 |
-| isLink | `boolean` | `true` | 是否展示右侧箭头并开启点击反馈 |
-| onRowClick | `(option, ev) => void` | - | 点击事件，传递此事件时会忽略内部打开弹窗操作 |
+## 基本用法
 
-### NumberKeyboardSlots
+<SfcPlayground :source="Source" :min-height="420" anchor-id="number-keyboard-sfc-source" />
 
-| 插槽名 | 绑定值 | 描述 |
-| :--- | :--- | :--- |
-| delete | `CommonSlotsProps` | 自定义删除按键内容 |
-| extraKey | `CommonSlotsProps` | 自定义左下角按键内容 |
-| titleLeft | `CommonSlotsProps` | 自定义标题栏左侧内容 |
+```ts
+import { defineOption } from '@xiaohaih/json-form-vant';
 
-## Slots
-
-支持所有 [CommonSlots](/options/shares/share-slots) 插槽。
-
-## 示例
-
-### 基础用法
-
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'amount',
-        t: 'number-keyboard',
-        label: '金额',
-        placeholder: '点击输入金额',
-        numberKeyboardProps: {
-            theme: 'custom',
-            extraKey: '.',
-            maxlength: 10,
-        },
-    },
+const config = defineOption([
+    { field: 'amount', t: 'number-keyboard', label: '金额', placeholder: '点击输入', numberKeyboardProps: { theme: 'custom', extraKey: '.', closeButtonText: '完成', maxlength: 8 } },
 ]);
 ```
 
-### 身份证输入
+## Props
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'idCard',
-        t: 'number-keyboard',
-        label: '身份证号',
-        placeholder: '点击输入身份证号',
-        numberKeyboardProps: {
-            extraKey: 'X',
-            maxlength: 18,
-        },
-    },
-]);
-```
+原生接口见 [Vant NumberKeyboard](https://vant.pro/vant/#/zh-CN/number-keyboard), 字段通用配置见 [通用字段属性](../shares/share-props.md)
+
+`numberKeyboardProps`、`numberKeyboardOn`、`numberKeyboardSlots` 透传底层键盘; `isLink` 默认 `true`; `onRowClick({ open, close }, event)` 可替换内部的打开行为
+
+## 插槽
+
+`numberKeyboardSlots` 支持 Vant 的 `delete`、`extraKey`、`titleLeft` 等插槽; Field 使用 `slots`, 保留内部键盘使用的 `extra`
+
+## 进阶示例
+
+金额可开启 `extraKey: '.'`, 业务提交时再执行必要的精度和金额范围校验, 不要依赖键盘布局代替数据校验
+
+## 注意事项
+
+数字键盘输出字符串; 字段本身只读以避免系统键盘, 不代表用户无法通过自定义键盘输入; 业务只读仍使用字段 `readonly`
+
+## 相关文档
+
+- [PasswordInput](./password-input.md)
+- [通用字段插槽](../shares/share-slots.md)
+- [示例汇总](/examples/index)

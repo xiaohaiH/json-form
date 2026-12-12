@@ -1,187 +1,52 @@
 # 快速上手
 
-## 安装
+先完成 [安装与样式引入](./introduction.md), 再将下面的完整 SFC 复制到 Vue 3 项目; 不依赖全局组件注册或真实接口
 
-```bash
-# 使用 pnpm
-pnpm add @xiaohaih/json-form-vant
-
-# 或使用 npm
-npm install @xiaohaih/json-form-vant
-
-# 或使用 yarn
-yarn add @xiaohaih/json-form-vant
-```
-
-## 基础用法
-
-```vue
-<template>
-    <HForm v-model="formData" :config="formConfig">
-        <VanButton @click="submit">
-            提交
-        </VanButton>
-    </HForm>
-</template>
-
-<script setup lang="ts">
-import { defineOption, HForm } from '@xiaohaih/json-form-vant';
-import { ref } from 'vue';
-
-const formData = ref({
-    username: '',
-    email: '',
-    password: '',
-});
-
-/** 数组形式定义 */
-const formConfig = defineOption([
-    {
-        field: 'username',
-        t: 'input',
-        label: '用户名',
-        placeholder: '请输入用户名',
-        rules: [
-            { required: true, message: '请输入用户名' },
-        ],
-    },
-    {
-        field: 'email',
-        t: 'input',
-        label: '邮箱',
-        placeholder: '请输入邮箱',
-    },
-    {
-        field: 'password',
-        t: 'input',
-        label: '密码',
-        type: 'password',
-        placeholder: '请输入密码',
-        showPassword: true,
-    },
-]);
-
-function submit() {
-    console.log('提交数据:', formData.value);
-}
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/quick-start.vue?raw';
 </script>
-```
 
-## defineOption
+## 基本用法
 
-`defineOption` 用于创建响应式表单配置的函数。
+<SfcPlayground :source="Source" anchor-id="quick-start-sfc-source" />
 
-### 数组形式（推荐）
+## 数据与配置
 
-推荐用数组形式，能推断出子级 `config` 下的字段，且通过函数返回配置值时，不主动声明泛型参数时，TypeScript 也不会报错。
+使用 `:model="model"` 传递响应式对象, `:config="config"` 传递 `defineOption` 配置; 输入改变会更新同一个对象, 不需要监听 `update:modelValue`
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'username',
-        t: 'input',
-        label: '用户名',
-    },
-    {
-        field: 'email',
-        t: 'input',
-        label: '邮箱',
-    },
+```ts
+import { defineOption } from '@xiaohaih/json-form-vant';
+
+const config = defineOption([
+    { field: 'name', t: 'input', label: '姓名', placeholder: '请输入姓名' },
 ]);
 ```
 
-### 对象形式
+## 校验与提交
 
-```typescript
-const formConfig = defineOption({
-    username: {
-        t: 'input',
-        label: '用户名',
-    },
-    email: {
-        t: 'input',
-        label: '邮箱',
-    },
-});
-```
+- `rules` 写在字段配置上, 对应 Vant `FieldRule[]`
+- `VanButton` 使用 `native-type="submit"` 时, 由 Vant 完成校验后触发 `HForm` 的 `submit`
+- 手动校验应使用 `await formRef.value.validate()`, 成功时 Promise 完成且无布尔返回值, 失败时拒绝; 不要用 `if (await validate())` 判断成功
+- 非提交按钮显式设置 `native-type="button"`, 避免误触发表单提交
 
-### 函数形式
+## 重置
 
-通过函数返回配置，可以获取到表单的 model 对象、表单实例等参数。
+调用 `formRef.value.reset()` 将字段恢复到 `initialValue` 或 `defaultValue`, 并清除校验提示; 需要默认内容时显式设置初始值, 不要假定会回到组件挂载前的任意外部数据
 
-```typescript
-const formConfig = defineOption(({ query, wrapper, formRef }) => [
-    {
-        field: 'username',
-        t: 'input',
-        label: '用户名',
-        // 动态属性，根据表单其他字段的值动态设置
-        disabled: !query.email,
-    },
-    {
-        field: 'email',
-        t: 'input',
-        label: '邮箱',
-    },
+## 动态属性
+
+`defineOption` 也支持函数配置, 按当前 `query` 计算禁用、隐藏或占位文案; 函数应只产生配置, 不在里面发送请求
+
+```ts
+const config = defineOption(({ query }) => [
+    { field: 'name', t: 'input', label: '姓名', placeholder: '请输入姓名' },
+    { field: 'note', t: 'input', label: '备注', placeholder: '先填写姓名', disabled: !query.name },
 ]);
 ```
 
-### 函数参数
+## 相关文档
 
-| 参数 | 类型 | 说明 |
-| :--- | :--- | :--- |
-| query | `Record<string, any>` | 表单的 model 对象 |
-| wrapper | `ReturnType<typeof useWrapper>` | 表单级的共用属性 |
-| formRef | `FormInstance` | Vant 表单实例 |
-
-## 依赖关系
-
-```typescript
-const formConfig = defineOption({
-    province: {
-        t: 'picker',
-        label: '省份',
-        options: [
-            { label: '北京市', value: 'beijing' },
-            { label: '上海市', value: 'shanghai' },
-        ],
-    },
-    city: {
-        t: 'picker',
-        label: '城市',
-        depend: true,
-        dependFields: 'province',
-        async getOptions(cb, query) {
-            const cities = await fetchCities(query.province);
-            cb(cities);
-        },
-    },
-});
-```
-
-## 表单校验
-
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'password',
-        t: 'input',
-        label: '密码',
-        rules: [
-            { required: true, message: '密码不能为空' },
-            { min: 6, message: '密码不能少于6位' },
-            {
-                validator: async (rule, value, callback) => {
-                    const response = await checkPasswordStrength(value);
-                    if (!response.strong) {
-                        callback(new Error('密码强度不够'));
-                    }
-                    else {
-                        callback();
-                    }
-                },
-            },
-        ],
-    },
-]);
-```
+- [HForm](./form.md): 方法、事件和插槽
+- [通用字段插槽](../shares/share-slots.md): 自定义输入与透传插槽
+- [示例汇总](/examples/index): 联动、人员回填和分组

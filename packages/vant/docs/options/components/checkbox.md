@@ -1,64 +1,53 @@
 # Checkbox 复选框
 
-单个复选框组件，基于 Vant `Checkbox` + `Field` 组件实现。
+通过 Vant Checkbox 与 Field 渲染单个勾选项
 
-## 类型标识
+## 适用场景
 
-- `t: 'checkbox'`
+使用 `t: 'checkbox'` 表示同意协议等布尔状态; 多选列表使用 [CheckboxGroup](./checkbox-group.md)
 
-## 额外 Props
+<script setup>
+import SfcPlayground from '../../vue-components/sfc-playground.vue';
+import Source from '../../vue-components/examples/choice-controls.vue?raw';
+</script>
 
-| 属性名 | 类型 | 默认值 | 描述 |
-| :--- | :--- | :--- | :--- |
-| label | `string` | - | 输入框左侧文本 |
-| checkboxProps | `Partial<CheckboxProps>` | - | VanCheckbox 组件的属性 |
-| checkboxOn | `object` | `{}` | VanCheckbox 组件的事件 |
-| checkboxSlots | `CheckboxSlots` | - | VanCheckbox 组件的插槽 |
+## 基本用法
 
-### CheckboxSlots
+<SfcPlayground :source="Source" anchor-id="checkbox-sfc-source" />
 
-| 插槽名 | 绑定值 | 描述 |
-| :--- | :--- | :--- |
-| default | `{ checked, disabled } & CommonSlotsProps` | 自定义文本 |
-| icon | `{ checked, disabled } & CommonSlotsProps` | 自定义图标 |
+```ts
+import { defineOption } from '@xiaohaih/json-form-vant';
 
-## Slots
+const config = defineOption([{ field: 'agree', t: 'checkbox', label: '同意协议', initialValue: false }]);
+```
 
-支持所有 [CommonSlots](/options/shares/share-slots) 插槽。
+## Props
 
-## 示例
+原生接口见 [Vant Checkbox](https://vant.pro/vant/#/zh-CN/checkbox), 以下说明封装层的配置方式
 
-### 基础用法
+支持 [通用字段属性](../shares/share-props.md); `checkboxProps`、`checkboxOn`、`checkboxSlots` 分别传给底层 Checkbox 的属性、事件与插槽, 不使用 ElementPlus 的 `itemProps`
 
-```typescript
-const formConfig = defineOption([
-    {
-        field: 'agree',
-        t: 'checkbox',
-        label: '同意协议',
-        defaultValue: false,
-        checkboxProps: {
-            shape: 'square',
-        },
-    },
+## 插槽
+
+`checkboxSlots.default` 可提供文本, `checkboxSlots.icon` 可自定义图标; 参数包含 `{ props, plain }` 和 Vant 原生参数
+
+## 进阶示例
+
+```ts
+import { defineOption } from '@xiaohaih/json-form-vant';
+import { h } from 'vue';
+
+const config = defineOption([
+    { field: 'agree', t: 'checkbox', label: '协议', checkboxProps: { shape: 'square' }, checkboxSlots: { default: () => h('span', '我已阅读协议') } },
 ]);
 ```
 
-### 自定义图标
+## 注意事项
 
-```tsx
-const formConfig = defineOption([
-    {
-        field: 'agree',
-        t: 'checkbox',
-        label: '同意协议',
-        checkboxSlots: {
-            icon: ({ checked }) => (
-                checked
-                    ? <VanIcon name="success" color="#1989fa" />
-                    : <VanIcon name="circle" />
-            ),
-        },
-    },
-]);
-```
+当前 Checkbox 模板仅转发 `checkboxSlots`, 不转发 Field 的通用 `slots`; 布尔值与多选数组不要混用; Field 的 `required` 标记不等于校验规则
+
+## 相关文档
+
+- [CheckboxGroup](./checkbox-group.md)
+- [通用字段插槽](../shares/share-slots.md)
+- [示例汇总](/examples/index)
