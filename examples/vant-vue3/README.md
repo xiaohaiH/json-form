@@ -1,16 +1,46 @@
-# Vue 3 + TypeScript + Vite
+# Vant 表单示例
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+基于 Vue 3、Vant 4、TypeScript 和 Vite 的可运行示例, 用于演示和验证工作区包 `@xiaohaih/json-form-vant` 的公共用法, 不是通用的 Vue 项目模板
 
-## Recommended IDE Setup
+目录名中的 `vue3` 表示 Vue 版本, 不代表 Vant 版本
 
-- [VS Code](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar)
+## 示例内容
 
-## Type Support For `.vue` Imports in TS
+- 展示 Vue、Vant、表单适配包和 core 的版本信息
+- 通过折叠面板组织表单校验和条件查询两个演示区域
+- 表单校验: 通过配置渲染表单, 展示当前表单数据, 支持提交、整体校验、逐字段校验、清空校验和重置, 提交结果输出到浏览器控制台
+- 条件查询: 展示查询条件配置、数据回填、搜索和重置
 
-Since TypeScript cannot handle type information for `.vue` imports, they are shimmed to be a generic Vue component type by default. In most cases this is fine if you don't really care about component prop types outside of templates. However, if you wish to get actual prop types in `.vue` imports (for example to get props validation when using manual `h(...)` calls), you can enable Volar's Take Over mode by following these steps:
+## 本地运行
 
-1. Run `Extensions: Show Built-in Extensions` from VS Code's command palette, look for `TypeScript and JavaScript Language Features`, then right click and select `Disable (Workspace)`. By default, Take Over mode will enable itself if the default TypeScript extension is disabled.
-2. Reload the VS Code window by running `Developer: Reload Window` from the command palette.
+在仓库根目录执行, 使用仓库约定的 Node.js 和 pnpm 版本, 具体要求见根目录 `package.json` 的 `devEngines`
 
-You can learn more about Take Over mode [here](https://github.com/johnsoncodehk/volar/discussions/471).
+```bash
+pnpm install
+pnpm vant-v3
+```
+
+开发服务默认地址为 `http://localhost:2002`, 实际地址以终端输出为准
+
+## 构建与预览
+
+在仓库根目录执行:
+
+```bash
+pnpm build:vant-v3
+pnpm preview:vant-v3
+```
+
+构建产物位于当前示例的 `dist/` 目录, 预览服务默认端口为 `2022`, 访问地址以终端输出为准
+
+## 代码入口
+
+- `src/main.ts`: 应用初始化
+- `src/App.vue`: 版本信息和折叠面板
+- `src/components/example-form.vue`: 表单数据、提交与校验操作
+- `src/components/condition.vue`: 条件查询交互
+- `src/share/form.tsx`: 表单配置
+- `src/share/condition.tsx`: 条件查询配置
+- `vite.config.ts`: 开发、构建和预览配置
+
+本示例通过 workspace 依赖使用本地适配包, 完整用法见 [Vant 适配包说明](../../packages/vant/README.md)

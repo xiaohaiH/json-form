@@ -1,3 +1,6 @@
+# 文档构建产物和开发缓存不随 npm 包发布
+/docs/.vitepress/dist/
+/docs/.vitepress/cache/
 # /package
 # /src
 # /*.ts
