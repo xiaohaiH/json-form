@@ -1,0 +1,320 @@
+/* 仅用于隔离的文档预览, ElementUI 2 没有自带暗色主题 */
+body {
+    margin: 0;
+    padding: 20px;
+    font:
+        14px/1.6 system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        sans-serif;
+}
+
+#app pre:not(.json-form-preview-error) {
+    box-sizing: border-box;
+    margin: 16px 0 0;
+    overflow: auto;
+    border: 1px solid var(--vp-c-divider, #e2e2e3);
+    border-radius: 8px;
+    padding: 14px 16px;
+    background: var(--vp-c-bg-soft, #f6f6f7);
+    color: var(--vp-c-text-1, #3c3c43);
+    font:
+        13px/1.7 ui-monospace,
+        SFMono-Regular,
+        Consolas,
+        monospace;
+    tab-size: 4;
+}
+
+.el-form-item {
+    margin-bottom: 20px;
+}
+
+/* 评分本身没有输入框高度, 显式对齐同一行的标签 */
+.el-form-item__content .el-rate {
+    display: inline-flex;
+    height: 40px;
+    align-items: center;
+    vertical-align: top;
+}
+
+.el-form-item--medium .el-rate {
+    height: 36px;
+}
+.el-form-item--small .el-rate {
+    height: 32px;
+}
+.el-form-item--mini .el-rate {
+    height: 28px;
+}
+
+.el-form .el-select,
+.el-form .el-cascader {
+    width: 100%;
+}
+
+.el-date-editor,
+.el-input-number {
+    max-width: 100%;
+}
+
+/* 覆盖固定的浅色值, 弹出层挂到 body 后也能跟随主题切换 */
+:root.dark
+    :is(
+        .el-input__inner,
+        .el-textarea__inner,
+        .el-input-group__append,
+        .el-input-group__prepend,
+        .el-input-number__increase,
+        .el-input-number__decrease,
+        .el-upload-dragger,
+        .el-upload--picture-card,
+        .el-upload-list--picture-card .el-upload-list__item,
+        .el-color-dropdown__btn
+    ) {
+    border-color: var(--vp-c-divider, #414853);
+    background: var(--vp-c-bg-soft, #202127);
+    color: var(--vp-c-text-1, #dfdfd6);
+}
+
+:root.dark
+    :is(
+        .el-form-item__label,
+        .el-radio,
+        .el-checkbox,
+        .el-switch__label,
+        .el-upload-list__item-name,
+        .el-picker-panel,
+        .el-time-panel,
+        .el-date-picker__header-label,
+        .el-picker-panel__icon-btn
+    ) {
+    color: var(--vp-c-text-1, #dfdfd6);
+}
+
+:root.dark :is(.el-input__inner, .el-textarea__inner)::placeholder {
+    color: var(--vp-c-text-3, #909399);
+}
+
+:root.dark :is(.el-input__inner, .el-textarea__inner):focus {
+    border-color: var(--vp-c-brand-1, #a8b1ff);
+}
+
+:root.dark .el-form-item.is-error :is(.el-input__inner, .el-textarea__inner) {
+    border-color: var(--vp-c-danger-1, #f56c6c);
+}
+
+:root.dark
+    :is(
+        .el-input.is-disabled .el-input__inner,
+        .el-textarea.is-disabled .el-textarea__inner,
+        .el-select-dropdown__item.is-disabled
+    ) {
+    background: var(--vp-c-bg-alt, #161618);
+    color: var(--vp-c-text-3, #909399);
+}
+
+:root.dark
+    :is(
+        .el-select-dropdown,
+        .el-autocomplete-suggestion,
+        .el-cascader__dropdown,
+        .el-dropdown-menu,
+        .el-popover,
+        .el-picker-panel,
+        .el-time-panel,
+        .el-picker-panel__footer,
+        .el-dialog,
+        .el-message-box,
+        .el-color-dropdown
+    ) {
+    border-color: var(--vp-c-divider, #414853);
+    background: var(--vp-c-bg-soft, #202127);
+    color: var(--vp-c-text-1, #dfdfd6);
+}
+
+:root.dark
+    :is(
+        .el-select-dropdown__item,
+        .el-cascader-node,
+        .el-cascader-menu,
+        .el-dropdown-menu__item,
+        .el-autocomplete-suggestion li,
+        .el-time-spinner__item,
+        .el-date-table th,
+        .el-dialog__title,
+        .el-message-box__title,
+        .el-message-box__content
+    ) {
+    color: var(--vp-c-text-1, #dfdfd6);
+}
+
+:root.dark
+    :is(
+        .el-select-dropdown__item.hover,
+        .el-select-dropdown__item:hover,
+        .el-autocomplete-suggestion li.highlighted,
+        .el-autocomplete-suggestion li:hover,
+        .el-cascader-node:not(.is-disabled):hover,
+        .el-cascader-node:not(.is-disabled):focus,
+        .el-dropdown-menu__item:not(.is-disabled):hover,
+        .el-time-spinner__item:hover:not(.disabled):not(.active)
+    ) {
+    background: var(--vp-c-bg-alt, #161618);
+}
+
+:root.dark
+    :is(
+        .el-select-dropdown__item.selected,
+        .el-cascader-node.is-active,
+        .el-cascader-node.in-active-path,
+        .el-time-spinner__item.active,
+        .el-date-table td.available:hover,
+        .el-date-table td.today span
+    ) {
+    color: var(--vp-c-brand-1, #a8b1ff);
+}
+
+:root.dark
+    :is(
+        .el-cascader-menu,
+        .el-picker-panel__footer,
+        .el-date-picker__time-header,
+        .el-date-range-picker__time-header,
+        .el-date-range-picker__content,
+        .el-time-panel__footer,
+        .el-date-table th
+    ) {
+    border-color: var(--vp-c-divider, #414853);
+}
+
+:root.dark .el-date-table td.in-range div {
+    background: var(--vp-c-brand-soft, #a8b1ff22);
+}
+
+:root.dark .el-date-table td.disabled div {
+    background: var(--vp-c-bg-alt, #161618);
+    color: var(--vp-c-text-3, #909399);
+}
+
+:root.dark
+    :is(
+        .el-button--default,
+        .el-radio__inner,
+        .el-checkbox__inner,
+        .el-checkbox-button__inner,
+        .el-radio-button__inner
+    ) {
+    border-color: var(--vp-c-divider, #414853);
+    background: var(--vp-c-bg-soft, #202127);
+    color: var(--vp-c-text-1, #dfdfd6);
+}
+
+:root.dark .el-button--primary.is-plain {
+    border-color: var(--vp-c-brand-1, #a8b1ff);
+    background: var(--vp-c-brand-soft, #a8b1ff22);
+    color: var(--vp-c-brand-1, #a8b1ff);
+}
+
+:root.dark .el-button--primary.is-plain:not(.is-disabled):is(:hover, :focus) {
+    background: var(--vp-c-brand-1, #a8b1ff);
+    color: var(--vp-c-bg, #1b1b1f);
+}
+
+:root.dark .el-button--default:not(.is-disabled):is(:hover, :focus) {
+    border-color: var(--vp-c-brand-1, #a8b1ff);
+    color: var(--vp-c-brand-1, #a8b1ff);
+}
+
+:root.dark
+    :is(
+        .el-radio__input.is-checked .el-radio__inner,
+        .el-checkbox__input.is-checked .el-checkbox__inner,
+        .el-checkbox__input.is-indeterminate .el-checkbox__inner,
+        .el-radio-button__orig-radio:checked + .el-radio-button__inner,
+        .el-checkbox-button.is-checked .el-checkbox-button__inner
+    ) {
+    border-color: var(--vp-c-brand-1, #a8b1ff);
+    background: var(--vp-c-brand-1, #a8b1ff);
+    color: var(--vp-c-bg, #1b1b1f);
+}
+
+:root.dark :is(.el-radio__input.is-checked + .el-radio__label, .el-checkbox__input.is-checked + .el-checkbox__label) {
+    color: var(--vp-c-brand-1, #a8b1ff);
+}
+
+:root.dark :is(.el-table, .el-table tr, .el-table th.el-table__cell, .el-table td.el-table__cell) {
+    border-color: var(--vp-c-divider, #414853);
+    background: var(--vp-c-bg, #1b1b1f);
+    color: var(--vp-c-text-1, #dfdfd6);
+}
+
+:root.dark .el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell {
+    background: var(--vp-c-bg-soft, #202127);
+}
+
+:root.dark :is(.el-slider__runway, .el-switch:not(.is-checked) .el-switch__core) {
+    border-color: var(--vp-c-divider, #414853);
+    background: var(--vp-c-divider, #414853);
+}
+
+:root.dark .el-upload-list__item:hover {
+    background: var(--vp-c-bg-soft, #202127);
+}
+
+:root.dark .el-tag {
+    border-color: color-mix(in srgb, currentColor 30%, transparent);
+    background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* 箭头的外层负责边框, 内层负责填色, 两层都需要跟随暗色背景 */
+:root.dark .el-popper[x-placement^='bottom'] .popper__arrow {
+    border-bottom-color: var(--vp-c-divider, #414853);
+}
+
+:root.dark .el-popper[x-placement^='top'] .popper__arrow {
+    border-top-color: var(--vp-c-divider, #414853);
+}
+
+:root.dark .el-popper[x-placement^='left'] .popper__arrow {
+    border-left-color: var(--vp-c-divider, #414853);
+}
+
+:root.dark .el-popper[x-placement^='right'] .popper__arrow {
+    border-right-color: var(--vp-c-divider, #414853);
+}
+
+:root.dark :is(.el-input .el-input__count, .el-input .el-input__count-inner, .el-textarea .el-input__count) {
+    background: transparent;
+    color: var(--vp-c-text-2, #a9a9b0);
+}
+
+:root.dark .el-time-panel__content::before,
+:root.dark .el-time-panel__content::after {
+    border-color: var(--vp-c-divider, #414853);
+}
+
+:root.dark .el-time-panel__btn {
+    color: var(--vp-c-text-2, #a9a9b0);
+}
+
+:root.dark .el-time-panel__btn.confirm {
+    color: var(--vp-c-brand-1, #a8b1ff);
+}
+
+:root.dark .el-popper[x-placement^='bottom'] .popper__arrow::after {
+    border-bottom-color: var(--vp-c-bg-soft, #202127);
+}
+
+:root.dark .el-popper[x-placement^='top'] .popper__arrow::after {
+    border-top-color: var(--vp-c-bg-soft, #202127);
+}
+
+:root.dark .el-popper[x-placement^='left'] .popper__arrow::after {
+    border-left-color: var(--vp-c-bg-soft, #202127);
+}
+
+:root.dark .el-popper[x-placement^='right'] .popper__arrow::after {
+    border-right-color: var(--vp-c-bg-soft, #202127);
+}

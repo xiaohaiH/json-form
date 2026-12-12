@@ -1,5 +1,5 @@
 <template>
-    <div :id="anchorId" class="overflow-hidden border border-[var(--vp-c-divider)] rounded-3 bg-[var(--vp-c-bg)] shadow-sm">
+    <div :id="anchorId" class="border border-[var(--vp-c-divider)] rounded-3 bg-[var(--vp-c-bg)] shadow-sm">
         <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--vp-c-divider)] sm:px-5">
             <div class="flex items-center gap-3 min-w-0">
                 <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-2 bg-[var(--vp-c-brand-soft)] text-[var(--vp-c-brand-1)]">
@@ -16,6 +16,9 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
+                <button type="button" :aria-expanded="showDependencies" :aria-controls="`${anchorId}-dependencies`" :class="showDependencies ? 'bg-[var(--vp-c-brand-soft)] text-[var(--vp-c-brand-1)]' : 'text-[var(--vp-c-text-2)]'" class="rounded-1 px-2 py-1.5 text-13px transition-colors hover:bg-[var(--vp-c-bg-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--vp-c-brand-1)]" @click="showDependencies = !showDependencies">
+                    版本设置
+                </button>
                 <span class="hidden items-center gap-1.5 text-12px sm:flex" :class="previewStatusClass">
                     <span class="h-1.5 w-1.5 rounded-full bg-current" />
                     {{ previewStatusText }}
@@ -30,9 +33,17 @@
             </div>
         </div>
 
-        <div class="p-4 bg-[var(--vp-c-bg-soft)] sm:p-6">
-            <div class="overflow-hidden min-h-74 rounded-2 bg-white shadow-[0_1px_3px_rgb(0_0_0_/_0.1)] dark:bg-[#141414]">
-                <iframe ref="frameRef" class="block w-full min-h-74 border-0" sandbox="allow-scripts" :srcdoc="runner" @load="renderPreview" />
+        <!-- 定位覆盖预览, 不占据布局高度, 也不裁剪展开后的设置面板 -->
+        <div class="relative z-20">
+            <!-- 仅过渡透明度与位移, 不改变 iframe 的尺寸或运行状态; 减少动态效果时关闭动画 -->
+            <Transition enter-active-class="transition-[opacity,transform] duration-180 ease-out motion-reduce:duration-0 motion-reduce:transition-none" enter-from-class="opacity-0 -translate-y-2 motion-reduce:transform-none" enter-to-class="opacity-100 translate-y-0" leave-active-class="pointer-events-none transition-[opacity,transform] duration-130 ease-in motion-reduce:duration-0 motion-reduce:transition-none" leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 -translate-y-2 motion-reduce:transform-none">
+                <DependencySettings v-if="showDependencies" :id="`${anchorId}-dependencies`" class="absolute left-0 top-0 w-full" :settings="dependencySettings" @close="showDependencies = false" />
+            </Transition>
+        </div>
+
+        <div ref="previewArea" class="rounded-xl p-4 bg-[var(--vp-c-bg-soft)] sm:p-6">
+            <div class="overflow-hidden min-h-64 rounded-2 bg-white shadow-[0_1px_3px_rgb(0_0_0_/_0.1)] dark:bg-[#141414]">
+                <iframe v-if="runner" :key="dependencySettings.revision.value" ref="frameRef" :height="previewHeight" :class="frameDark ? '[color-scheme:dark]' : '[color-scheme:light]'" class="block w-full border-0 bg-[var(--vp-c-bg)]" sandbox="allow-scripts" :srcdoc="runner" @load="handleFrameLoad" />
             </div>
         </div>
 
@@ -65,8 +76,20 @@
 
 <script setup lang="ts">
 import { compileScript, parse } from '@vue/compiler-sfc';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useDependencySettings } from '../../../../docs/playground/dependencies';
+import DependencySettings from '../../../../docs/playground/dependency-settings';
+import type { PlaygroundDependencies } from '../../../../docs/playground/types';
+import { startWhenVisible } from '../../../../docs/playground/visibility';
 import SfcCodeEditor from './sfc-code-editor.vue';
+
+/**
+ * 开发环境优先加载本地打包产物, 线上使用锁定版本的 CDN
+ * 在 /docs/.vitepress/config.ts 的 Vite 插件中注入
+ */
+declare const __LOCAL_BUNDLED_SOURCE__: string;
+/** 当前表单库、Vue 与 UI 库的构建时版本快照 */
+declare const __PLAYGROUND_DEPENDENCIES__: PlaygroundDependencies;
 
 interface Props {
     source: string;
@@ -87,7 +110,15 @@ interface PreviewTheme {
 }
 
 const props = defineProps<Props>();
+const dependencySettings = useDependencySettings(__PLAYGROUND_DEPENDENCIES__, typeof __LOCAL_BUNDLED_SOURCE__ === 'string' && Boolean(__LOCAL_BUNDLED_SOURCE__));
+const showDependencies = ref(false);
+const previewArea = ref<HTMLElement>();
 const frameRef = ref<HTMLIFrameElement>();
+const minPreviewHeight = 256;
+const maxPreviewHeight = 520;
+const previewHeight = ref(minPreviewHeight);
+const runner = ref('');
+const frameDark = ref(false);
 const sourceCode = ref(props.source);
 const compileError = ref('');
 const runtimeError = ref('');
@@ -104,23 +135,52 @@ const previewStatusClass = computed(() => ({
     ready: 'text-green-6',
     error: 'text-red-6',
 })[previewStatus.value]);
+let frameLoaded = false;
+// 依赖初始化成功后再执行示例, 避免延迟编译覆盖加载错误
+let runtimeReady = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
+let stopVisibility: (() => void) | undefined;
 let themeObserver: MutationObserver | undefined;
 let themeSyncFrame: number | undefined;
 
-const runner = `<!doctype html>
-<html lang="zh-CN">
+// 站点版本变化只重建 iframe, 保留编辑器源码与设置面板
+watch(dependencySettings.revision, () => {
+    if (!runner.value) return;
+    clearTimeout(timer);
+    frameLoaded = false;
+    runtimeReady = false;
+    compileError.value = '';
+    runtimeError.value = '';
+    previewStatus.value = 'loading';
+    previewHeight.value = minPreviewHeight;
+    const theme = getPreviewTheme();
+    frameDark.value = theme.dark;
+    runner.value = createRunner(theme);
+});
+
+function createRunner(theme: PreviewTheme) {
+    const dependencies = dependencySettings.runtime.value;
+    // 自定义允许跨主版本, 按实际 Vue 版本选择发行文件而不是提前拒绝
+    const vuePath = Number.parseInt(dependencies.vue, 10) >= 3 ? 'dist/vue.global.prod.js' : 'dist/vue.min.js';
+    return `<!doctype html>
+<html lang="zh-CN" class="${theme.dark ? 'dark' : ''}">
 <head>
     <meta charset="utf-8">
-    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
-    <link rel="stylesheet" href="https://unpkg.com/element-plus/theme-chalk/dark/css-vars.css">
+    <script>
+        const initialTheme = ${JSON.stringify(theme).replace(/</g, '\\u003c')};
+        Object.entries(initialTheme.variables).forEach(([name, value]) => document.documentElement.style.setProperty(name, value));
+    <\/script>
     <style>
-        :root { color-scheme: light; }
-        :root.dark { color-scheme: dark; }
+        :root { color-scheme: ${theme.dark ? 'dark' : 'light'}; background: var(--vp-c-bg, ${theme.dark ? '#1b1b1f' : '#ffffff'}); }
+    </style>
+    <style id="json-form-preview-styles">
+        :root { color-scheme: light; background: var(--vp-c-bg, #ffffff); }
+        :root.dark { color-scheme: dark; background: var(--vp-c-bg, #1b1b1f); }
         body {
-            background: var(--vp-c-bg, #ffffff);
+            background: inherit;
             color: var(--vp-c-text-1, #213547);
         }
+        .json-form-preview-error { margin: 0; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--vp-c-danger-1, #f56c6c); background: var(--vp-c-danger-soft, #fef0f0); border-radius: 8px; }
     </style>
 </head>
 <body class="m-0 p-5 font-sans">
@@ -129,7 +189,32 @@ const runner = `<!doctype html>
         let ready = false;
         let pendingPayload;
         let activeApp;
-        let themeVariableNames = new Set();
+        const bundledFormSource = ${JSON.stringify(dependencies.useLocalForm ? __LOCAL_BUNDLED_SOURCE__ : '').replace(/</g, '\\u003c')};
+        let themeVariableNames = new Set(Object.keys(initialTheme.variables));
+        let resizeFrame;
+        let lastHeight = 0;
+
+        function reportHeight() {
+            cancelAnimationFrame(resizeFrame);
+            resizeFrame = requestAnimationFrame(() => {
+                const root = document.getElementById('app');
+                const style = getComputedStyle(document.body);
+                const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+                let contentHeight = root.getBoundingClientRect().height;
+                document.querySelectorAll('.el-popper, .el-picker-panel, .el-select-dropdown, .el-autocomplete-suggestion, .el-dialog').forEach((popup) => {
+                    const style = getComputedStyle(popup);
+                    const height = popup.getBoundingClientRect().height;
+                    if (style.display !== 'none' && style.visibility !== 'hidden' && height > 0) contentHeight = Math.max(contentHeight, height + 24);
+                });
+                const height = Math.max(${minPreviewHeight}, Math.min(${maxPreviewHeight}, Math.ceil(contentHeight + padding)));
+                if (height === lastHeight) return;
+                lastHeight = height;
+                window.parent.postMessage({ type: 'json-form-preview-resize', height }, '*');
+            });
+        }
+
+        new ResizeObserver(reportHeight).observe(document.getElementById('app'));
+        new MutationObserver(reportHeight).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'open', 'hidden'] });
 
         function reportStatus(status, message) {
             window.parent.postMessage({ type: 'json-form-preview-status', status, message }, '*');
@@ -139,27 +224,53 @@ const runner = `<!doctype html>
             const root = document.getElementById('app');
             root.replaceChildren();
             const error = document.createElement('pre');
-            error.className = 'p-3 text-red-6 bg-red-1 rounded-1 whitespace-pre-wrap';
+            error.className = 'json-form-preview-error';
+            error.setAttribute('role', 'alert');
             error.textContent = cause instanceof Error ? cause.message : String(cause);
             root.appendChild(error);
             reportStatus('error', error.textContent);
+        }
+
+        // 备用样式仍插在预览覆盖样式之前, 避免重试改变 CSS 层叠顺序
+        function loadStylesheet(url) {
+            return new Promise((resolve, reject) => {
+                const link = document.createElement('link');
+                link.rel = 'stylesheet';
+                link.href = url;
+                link.onload = resolve;
+                link.onerror = () => {
+                    link.remove();
+                    reject(new Error('样式加载失败: ' + url));
+                };
+                document.head.insertBefore(link, document.getElementById('json-form-preview-styles'));
+            });
         }
 
         function loadScript(url) {
             return new Promise((resolve, reject) => {
                 const script = document.createElement('script');
                 script.src = url;
-                script.onload = resolve;
-                script.onerror = () => reject(new Error('加载失败：' + url));
+                script.crossOrigin = 'anonymous';
+                const finish = (cause) => {
+                    window.removeEventListener('error', handleError);
+                    cause ? reject(cause) : resolve();
+                };
+                // 脚本执行异常同样触发备用 CDN, 不能仅依赖网络加载结果
+                const handleError = (event) => {
+                    if (event.filename === script.src) finish(new Error(event.message + ' (' + url + ')'));
+                };
+                window.addEventListener('error', handleError);
+                script.onload = () => finish();
+                script.onerror = () => finish(new Error('加载失败: ' + url));
                 document.head.appendChild(script);
             });
         }
 
-        async function loadWithFallback(urls) {
+        async function loadWithFallback(urls, loader = loadScript) {
             let lastError;
             for (const url of urls) {
                 try {
-                    await loadScript(url);
+                    await loader(url);
                     return;
                 }
                 catch (cause) {
@@ -182,10 +293,16 @@ const runner = `<!doctype html>
                     style.textContent = payload.css;
                     document.head.appendChild(style);
                 }
-                if (!window.Vue || !window.ElementPlus || !window.JSONForm) throw new Error('运行依赖尚未加载完成。');
-                const execute = new Function('Vue', 'ElementPlus', 'JSONForm', payload.code);
-                activeApp = execute(window.Vue, window.ElementPlus, window.JSONForm);
-                reportStatus('ready');
+                if (!window.Vue || !window.ElementPlus || !window.JSONForm?.HForm || !window.JSONForm?.defineOption) throw new Error('运行依赖尚未加载完成。');
+                const execute = new Function('Vue', 'ElementPlus', 'JSONForm', '__onPlaygroundError', payload.code);
+                // Vue 接管组件异常后仍可能完成挂载, 需要阻止误报运行成功
+                let failed = false;
+                activeApp = execute(window.Vue, window.ElementPlus, window.JSONForm, (cause) => {
+                    failed = true;
+                    showError(cause);
+                });
+                if (!failed) reportStatus('ready');
+                reportHeight();
             }
             catch (cause) {
                 showError(cause);
@@ -211,24 +328,46 @@ const runner = `<!doctype html>
 
         (async () => {
             try {
+                // 顺序加载基础样式和暗色变量, 全部完成后再初始化运行依赖
                 await loadWithFallback([
-                    'https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js',
-                    'https://unpkg.com/vue@3/dist/vue.global.prod.js',
+                    'https://unpkg.com/element-plus@${dependencies.ui}/dist/index.css',
+                    'https://cdn.jsdelivr.net/npm/element-plus@${dependencies.ui}/dist/index.css',
+                ], loadStylesheet);
+                await loadWithFallback([
+                    'https://unpkg.com/element-plus@${dependencies.ui}/theme-chalk/dark/css-vars.css',
+                    'https://cdn.jsdelivr.net/npm/element-plus@${dependencies.ui}/theme-chalk/dark/css-vars.css',
+                ], loadStylesheet);
+                await loadWithFallback([
+                    'https://cdn.jsdelivr.net/npm/vue@${dependencies.vue}/${vuePath}',
+                    'https://unpkg.com/vue@${dependencies.vue}/${vuePath}',
                 ]);
                 await loadWithFallback([
-                    'https://cdn.jsdelivr.net/npm/element-plus/dist/index.full.min.js',
-                    'https://unpkg.com/element-plus/dist/index.full.min.js',
+                    'https://cdn.jsdelivr.net/npm/element-plus@${dependencies.ui}/dist/index.full.min.js',
+                    'https://unpkg.com/element-plus@${dependencies.ui}/dist/index.full.min.js',
                 ]);
+                if (bundledFormSource) {
+                    const script = document.createElement('script');
+                    script.textContent = bundledFormSource;
+                    // 内联脚本异常不会从 appendChild 抛出, 同步捕获后反馈到预览
+                    let bundleError;
+                    const handleBundleError = (event) => { bundleError = event.error || new Error(event.message); };
+                    window.addEventListener('error', handleBundleError);
+                    try { document.head.appendChild(script); }
+                    finally { window.removeEventListener('error', handleBundleError); }
+                    if (bundleError) throw bundleError;
+                }
+                else {
+                    await loadWithFallback([
+                        'https://cdn.jsdelivr.net/npm/${__PLAYGROUND_DEPENDENCIES__.form.name}@${dependencies.form}/dist/index.umd.js',
+                        'https://unpkg.com/${__PLAYGROUND_DEPENDENCIES__.form.name}@${dependencies.form}/dist/index.umd.js',
+                    ]);
+                }
                 await loadWithFallback([
-                    'http://127.0.0.1:8000/index.umd.js',
-                    'https://cdn.jsdelivr.net/npm/@xiaohaih/json-form-plus/dist/index.umd.js',
-                    'https://unpkg.com/@xiaohaih/json-form-plus/dist/index.umd.js',
-                ]);
-                await loadWithFallback([
-                    'https://cdn.jsdelivr.net/npm/@unocss/runtime',
-                    'https://unpkg.com/@unocss/runtime',
+                    'https://cdn.jsdelivr.net/npm/@unocss/runtime@66.6.0',
+                    'https://unpkg.com/@unocss/runtime@66.6.0',
                 ]);
                 ready = true;
+                window.parent.postMessage({ type: 'json-form-preview-runtime-ready' }, '*');
                 pendingPayload && run(pendingPayload);
             }
             catch (cause) {
@@ -238,6 +377,7 @@ const runner = `<!doctype html>
     <\/script>
 </body>
 </html>`;
+}
 
 function transformImports(code: string) {
     const globals: Record<string, string> = {
@@ -273,7 +413,7 @@ function compile(source: string) {
     });
     const code = transformImports(script.content)
         .replace('export default', 'const __sfc__ =')
-        .concat('\nconst app = Vue.createApp(__sfc__);\napp.use(ElementPlus);\napp.mount("#app");\nreturn app;');
+        .concat('\nconst app = Vue.createApp(__sfc__);\napp.config.errorHandler = __onPlaygroundError;\napp.use(ElementPlus);\napp.mount("#app");\nreturn app;');
     const css = descriptor.styles.map((style) => style.content).join('\n');
     return { code, css };
 }
@@ -288,7 +428,20 @@ function isPreviewStatusMessage(value: unknown): value is PreviewStatusMessage {
 }
 
 function handlePreviewStatus(event: MessageEvent<unknown>) {
-    if (event.source !== frameRef.value?.contentWindow || !isPreviewStatusMessage(event.data)) return;
+    if (event.source !== frameRef.value?.contentWindow) return;
+    if (event.data && typeof event.data === 'object') {
+        const data = event.data as Record<string, unknown>;
+        if (data.type === 'json-form-preview-runtime-ready') {
+            runtimeReady = true;
+            renderPreview();
+            return;
+        }
+        if (data.type === 'json-form-preview-resize' && typeof data.height === 'number' && Number.isFinite(data.height)) {
+            previewHeight.value = Math.max(minPreviewHeight, Math.min(maxPreviewHeight, Math.ceil(data.height)));
+            return;
+        }
+    }
+    if (!isPreviewStatusMessage(event.data)) return;
 
     previewStatus.value = event.data.status;
     runtimeError.value = event.data.message || '';
@@ -310,9 +463,13 @@ function getPreviewTheme(): PreviewTheme {
 }
 
 function syncPreviewTheme() {
+    if (!runner.value) return;
+    const theme = getPreviewTheme();
+    frameDark.value = theme.dark;
+    if (!frameLoaded) runner.value = createRunner(theme);
     frameRef.value?.contentWindow?.postMessage({
         type: 'json-form-theme',
-        theme: getPreviewTheme(),
+        theme,
     }, '*');
 }
 
@@ -324,7 +481,14 @@ function scheduleThemeSync() {
     });
 }
 
+function handleFrameLoad() {
+    frameLoaded = true;
+    syncPreviewTheme();
+    renderPreview();
+}
+
 function renderPreview() {
+    if (!frameLoaded || !runtimeReady) return;
     clearTimeout(timer);
     timer = setTimeout(() => {
         try {
@@ -360,6 +524,7 @@ function revealCodeFromHash() {
 }
 
 onMounted(() => {
+    dependencySettings.mount();
     window.addEventListener('message', handlePreviewStatus);
     window.addEventListener('hashchange', revealCodeFromHash);
     themeObserver = new MutationObserver(scheduleThemeSync);
@@ -367,11 +532,20 @@ onMounted(() => {
         attributes: true,
         attributeFilter: ['class', 'style'],
     });
+    // 进入可视区时才读取最新主题和依赖设置, 创建隔离预览
+    if (previewArea.value) {
+        stopVisibility = startWhenVisible(previewArea.value, () => {
+            const theme = getPreviewTheme();
+            frameDark.value = theme.dark;
+            runner.value = createRunner(theme);
+        });
+    }
     revealCodeFromHash();
-    renderPreview();
 });
 
 onBeforeUnmount(() => {
+    stopVisibility?.();
+    dependencySettings.unmount();
     clearTimeout(timer);
     themeObserver?.disconnect();
     themeSyncFrame !== undefined && cancelAnimationFrame(themeSyncFrame);

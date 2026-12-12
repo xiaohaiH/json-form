@@ -10,6 +10,7 @@ import {
 import UnoCSS from 'unocss/vite';
 import { createContentLoader, defineConfig } from 'vitepress';
 import type { DefaultTheme } from 'vitepress/theme';
+import { createPlaygroundDependenciesPlugin } from '../../../../docs/playground/build';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -124,8 +125,8 @@ export default async () => {
                     {
                         text: '通用字段配置',
                         items: [
-                            { text: '通用字段属性', link: '/options/shares/share-props' },
-                            { text: '通用字段插槽', link: '/options/shares/share-slots' },
+                            { text: '通用字段属性 (Props)', link: '/options/shares/share-props' },
+                            { text: '通用字段插槽 (Slots)', link: '/options/shares/share-slots' },
                         ],
                     },
                     {
@@ -149,6 +150,7 @@ export default async () => {
         vite: {
             server: { port: 2012 },
             plugins: [
+                createPlaygroundDependenciesPlugin({ root: resolve(__dirname, '../..'), ui: { name: 'element-plus', label: 'ElementPlus' } }),
                 // eslint-disable-next-line ts/ban-ts-comment
                 // @ts-ignore 忽视 ts 报错
                 UnoCSS({

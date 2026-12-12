@@ -1,0 +1,19 @@
+{
+    "extends": "../../../tsconfig.app.json",
+    "compilerOptions": {
+        // 与 VitePress 宿主的 Vue 3 类型保持一致, 不影响适配包的 Vue 2 类型
+        "paths": {
+            "vue": ["../../../node_modules/vue/dist/vue.d.ts"]
+        },
+        "noEmit": true
+    },
+    "vueCompilerOptions": {
+        // Vue 2 示例通过 raw 导入后在 iframe 中运行, 不属于文档宿主的类型范围
+        "target": 3.5
+    },
+    "include": [
+        ".vitepress/**/*.ts",
+        "vue-components/sfc-code-editor.vue",
+        "vue-components/sfc-playground.vue"
+    ]
+}
