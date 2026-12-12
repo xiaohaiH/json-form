@@ -165,6 +165,14 @@ export default antfu(
         },
     },
     {
+        files: ['packages/element-ui/docs/vue-components/examples/*.vue'],
+        rules: {
+            /** iframe 中运行的是 Vue 2 示例, 保留实际需要的销毁钩子和响应式 API */
+            'vue/no-deprecated-destroyed-lifecycle': 'off',
+            'vue/no-deprecated-delete-set': 'off',
+        },
+    },
+    {
         files: ['**/*.md/**/*.vue'],
         rules: {
             /** 文档示例允许保留未使用的插槽参数, 用于展示 API */
