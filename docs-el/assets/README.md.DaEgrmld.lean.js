@@ -1,0 +1,1 @@
+import{_ as a,c as i,o as l,ah as s}from"./chunks/framework.DWT2yeo_.js";const m=JSON.parse('{"title":"ElementUI 文档","description":"","frontmatter":{},"headers":[],"relativePath":"README.md","filePath":"README.md"}'),t={name:"README.md"};function n(r,e,o,h,d,c){return l(),i("div",null,[...e[0]||(e[0]=[s("",12)])])}const k=a(t,[["render",n]]);export{m as __pageData,k as default};
