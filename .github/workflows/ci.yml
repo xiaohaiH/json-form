@@ -4,6 +4,10 @@ on:
     push:
         branches:
             - master
+# 不同轮次共用同一个部署分支, 等当前部署完成再运行下一轮
+concurrency:
+    group: json-form-gh-pages
+    cancel-in-progress: false
 # 授予写权限
 permissions:
     contents: write
@@ -61,6 +65,8 @@ jobs:
                   clean: true
     # 任务二 - 打包 vant3 版本文档
     build-example-vant3:
+        # 上一个任务完成推送后, 再基于最新的 gh-pages 部署
+        needs: build-and-deploy
         # 运行环境
         runs-on: ubuntu-latest
         steps:
@@ -122,6 +128,7 @@ jobs:
                   clean: true
     # 任务三 - 打包 element-ui 版本文档
     build-example-vue2:
+        needs: build-example-vant3
         # 运行环境
         runs-on: ubuntu-latest
         steps:
@@ -151,6 +158,10 @@ jobs:
             - name: build-example-el-vue2
               run: pnpm build:el-v2
 
+            # 根入口需要 Element UI 文档, 与独立示例分别构建
+            - name: build Element UI documentation
+              run: pnpm build:docs:el-v2
+
             #     # 要操作的文件
             # - name: copy *.html
             #   uses: JamesIves/github-pages-deploy-action@v4
@@ -170,6 +181,21 @@ jobs:
                   folder: ./examples/el-vue2/dist/
                   target-folder: ./example-el-vue2
                   clean: true
+
+            - name: deploy Element UI documentation
+              uses: JamesIves/github-pages-deploy-action@v4
+              with:
+                  folder: ./packages/element-ui/docs/.vitepress/dist/
+                  target-folder: ./docs-el
+                  clean: true
+
+            # 只覆盖根入口, 保留文档站和独立示例目录
+            - name: deploy Pages landing page
+              uses: JamesIves/github-pages-deploy-action@v4
+              with:
+                  folder: ./docs/landing
+                  target-folder: .
+                  clean: false
 
     # # 任务二
     # task2:
