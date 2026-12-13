@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="description" content="JSON Form 文档与交互示例入口" />
+        <title>JSON Form · 文档与示例</title>
+        <style>
+            /* 默认跟随系统, 手动切换只覆盖当前入口页的配色 */
+            :root {
+                color-scheme: light dark;
+                --bg: light-dark(#fff, #1b1b1f);
+                --card: light-dark(#f6f6f7, #202127);
+                --ink: light-dark(#3c3c43, #dfdfd6);
+                --muted: light-dark(#67676c, #98989f);
+                --line: light-dark(#e2e2e3, #2e2e32);
+                --accent: light-dark(#3451b2, #a8b1ff);
+                --badge: light-dark(#e8ebfc, #2d3150);
+            }
+            :root[data-theme="light"] {
+                color-scheme: light;
+            }
+            :root[data-theme="dark"] {
+                color-scheme: dark;
+            }
+            .site-nav {
+                display: flex;
+                height: 64px;
+                align-items: center;
+                justify-content: space-between;
+                border-bottom: 1px solid var(--line);
+                padding: 0 clamp(20px, 4vw, 48px);
+                font-weight: 600;
+            }
+            .theme-switch {
+                position: relative;
+                width: 40px;
+                height: 22px;
+                border: 1px solid var(--line);
+                border-radius: 11px;
+                background: var(--card);
+                cursor: pointer;
+            }
+            .theme-switch:hover {
+                border-color: var(--muted);
+            }
+            .theme-thumb {
+                position: absolute;
+                top: 1px;
+                left: 1px;
+                display: grid;
+                width: 18px;
+                height: 18px;
+                place-items: center;
+                border-radius: 50%;
+                background: var(--bg);
+                color: var(--ink);
+                transition: transform 150ms ease;
+            }
+            .theme-switch svg {
+                width: 12px;
+                height: 12px;
+            }
+            .theme-switch[aria-checked="true"] .theme-thumb {
+                transform: translateX(18px);
+            }
+            .theme-switch[aria-checked="true"] .sun,
+            .theme-switch[aria-checked="false"] .moon {
+                display: none;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .theme-thumb {
+                    transition: none;
+                }
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--bg);
+                color: var(--ink);
+                font:
+                    16px/1.65 system-ui,
+                    sans-serif;
+            }
+            main {
+                width: min(100% - 40px, 1040px);
+                margin: auto;
+                padding: clamp(48px, 10vw, 112px) 0 40px;
+            }
+            h1 {
+                margin: 0;
+                font-size: clamp(42px, 8vw, 76px);
+                line-height: 1.1;
+                letter-spacing: -0.05em;
+            }
+            h2 {
+                margin: 0.7em 0 0.2em;
+                font-size: 24px;
+            }
+            p {
+                margin: 0.6em 0 0;
+                color: var(--muted);
+            }
+            .intro {
+                margin-top: 18px;
+                font-size: 18px;
+            }
+            .cards {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+                gap: 16px;
+                margin-top: 36px;
+            }
+            article {
+                padding: 22px;
+                border: 1px solid var(--line);
+                border-radius: 18px;
+                background: var(--card);
+            }
+            .badge {
+                display: inline-block;
+                padding: 2px 10px;
+                border-radius: 99px;
+                background: var(--badge);
+                color: var(--accent);
+                font-size: 13px;
+                font-weight: 650;
+            }
+            .links {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px 16px;
+                margin-top: 20px;
+            }
+            a {
+                color: var(--accent);
+                font-weight: 650;
+                text-underline-offset: 4px;
+            }
+            a:focus-visible,
+            .theme-switch:focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 4px;
+            }
+            footer {
+                margin-top: 28px;
+                font-size: 14px;
+            }
+        </style>
+        <script>
+            // 首屏绘制前恢复主题, 存储不可用时仍可在当前页面切换
+            const themeKey = "vitepress-theme-appearance";
+            const root = document.documentElement;
+            try {
+                const theme = localStorage.getItem(themeKey);
+                if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+            } catch {
+                // 默认跟随系统
+            }
+            document.addEventListener("DOMContentLoaded", () => {
+                const button = document.getElementById("landing-theme");
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : system.matches);
+                const syncSwitch = () => button.setAttribute("aria-checked", String(isDark()));
+                button.addEventListener("click", () => {
+                    const theme = isDark() ? "light" : "dark";
+                    root.dataset.theme = theme;
+                    syncSwitch();
+                    try {
+                        localStorage.setItem(themeKey, theme);
+                    } catch {
+                        // 不影响当前页面的主题
+                    }
+                });
+                system.addEventListener("change", syncSwitch);
+                syncSwitch();
+                button.hidden = false;
+            });
+        </script>
+    </head>
+    <body>
+        <nav class="site-nav" aria-label="站点导航">
+            <span>JSON Form</span>
+            <button id="landing-theme" class="theme-switch" type="button" role="switch" aria-label="深色模式" aria-checked="false" hidden>
+                <span class="theme-thumb" aria-hidden="true">
+                    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+                    </svg>
+                    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.9 13.3A9 9 0 0 1 10.7 3.1 9 9 0 1 0 20.9 13.3Z" /></svg>
+                </span>
+            </button>
+        </nav>
+        <main>
+            <header>
+                <h1>JSON Form</h1>
+                <p class="intro">用 JSON 配置构建 Vue 表单, 选择与你的项目匹配的适配包</p>
+            </header>
+            <!-- 相对链接保留 GitHub Pages 的项目路径前缀 -->
+            <section class="cards" aria-label="适配包文档与示例">
+                <article>
+                    <span class="badge">Vue 3</span>
+                    <h2>Element Plus</h2>
+                    <p>面向 Vue 3 的桌面端表单</p>
+                    <div class="links"><a href="./docs-plus/">使用文档</a><a href="./docs-plus/examples/index.html">在线示例</a></div>
+                </article>
+                <article>
+                    <span class="badge">Vue 3</span>
+                    <h2>Vant</h2>
+                    <p>面向移动端的 Vue 3 表单</p>
+                    <div class="links"><a href="./docs-vant/">使用文档</a><a href="./docs-vant/examples/index.html">在线示例</a></div>
+                </article>
+                <article>
+                    <span class="badge">Vue 2.7</span>
+                    <h2>Element UI</h2>
+                    <p>面向 Vue 2 的桌面端表单</p>
+                    <div class="links"><a href="./docs-el/">使用文档</a><a href="./docs-el/examples/index.html">在线示例</a></div>
+                </article>
+            </section>
+            <footer><a href="https://github.com/xiaohaiH/json-form">查看 GitHub 仓库 →</a></footer>
+        </main>
+    </body>
+</html>
