@@ -39,7 +39,7 @@
         "docs:preview": "vitepress preview docs"
     },
     "peerDependencies": {
-        "vant": "^3.0.0",
+        "vant": "^3.0.0 || ^4.0.0",
         "vue": "^3.0.0"
     },
     "dependencies": {
